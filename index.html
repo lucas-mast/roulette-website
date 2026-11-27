@@ -1,1 +1,836 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101712">
+  <meta name="description" content="Een stijlvolle roulette-ervaring waarbij je uitsluitend verpakt snoep kunt winnen.">
+  <title>Sweet Spin — Candy Roulette</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
 
+    :root {
+      color-scheme: dark;
+      --bg: #101510;
+      --panel: #171e19;
+      --panel-raised: #1d2721;
+      --panel-soft: #222e26;
+      --line: rgba(232, 218, 181, .12);
+      --line-strong: rgba(232, 218, 181, .23);
+      --text: #f4f0e5;
+      --muted: #9ba99d;
+      --gold: #d8b978;
+      --gold-light: #f0dca9;
+      --green: #1e6748;
+      --green-bright: #42a877;
+      --red: #bd4c4c;
+      --black: #202522;
+      --wheel-size: min(76vw, 420px);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -15%, rgba(56, 111, 76, .21), transparent 49%),
+        radial-gradient(ellipse at 90% 70%, rgba(181, 143, 76, .055), transparent 32%),
+        var(--bg);
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--gold-light);
+      outline-offset: 3px;
+    }
+
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 clamp(18px, 4vw, 58px);
+      border-bottom: 1px solid var(--line);
+      background: rgba(16, 21, 16, .78);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 39px;
+      height: 39px;
+      border: 1px solid rgba(216, 185, 120, .6);
+      border-radius: 50%;
+      color: var(--gold-light);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      box-shadow: inset 0 0 0 4px rgba(216, 185, 120, .07);
+    }
+    .brand-name { font-size: 14px; font-weight: 800; letter-spacing: .19em; white-space: nowrap; }
+    .brand-sub { margin-top: 3px; color: var(--muted); font-size: 10px; letter-spacing: .17em; text-transform: uppercase; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .live-pill, .host-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px;
+      color: #c7d2c9; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #70c994; box-shadow: 0 0 12px rgba(112, 201, 148, .65); }
+    .host-pill { color: var(--gold-light); border-color: rgba(216, 185, 120, .25); background: rgba(216, 185, 120, .07); }
+
+    .page { width: min(1440px, 100%); margin: 0 auto; padding: 39px clamp(16px, 3.5vw, 48px) 50px; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
+    .eyebrow { margin: 0 0 9px; color: var(--gold); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+    h1 {
+      margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(31px, 4vw, 47px);
+      line-height: 1.05; font-weight: 700; letter-spacing: -.035em;
+    }
+    .intro-copy { max-width: 490px; margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .round-count {
+      min-width: 105px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px;
+      background: rgba(255,255,255,.025); text-align: right;
+    }
+    .round-count strong { display: block; color: var(--gold-light); font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; }
+    .round-count span { color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 20px; }
+    .main-column { min-width: 0; display: grid; gap: 19px; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(30, 40, 33, .96), rgba(21, 28, 23, .98));
+      box-shadow: 0 15px 45px rgba(0,0,0,.16);
+    }
+    .wheel-card { position: relative; overflow: hidden; padding: 22px 18px 19px; }
+    .wheel-card::before {
+      position: absolute; inset: 0 0 auto; height: 1px; content: '';
+      background: linear-gradient(90deg, transparent, rgba(216,185,120,.55), transparent);
+    }
+    .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .card-heading h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+    .card-kicker { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .wheel-stage {
+      position: relative; display: grid; justify-items: center; align-items: center;
+      min-height: 460px; padding: 12px 0 5px; isolation: isolate;
+    }
+    .wheel-halo {
+      position: absolute; width: min(92%, 495px); aspect-ratio: 1; border-radius: 50%;
+      background: radial-gradient(circle, rgba(65, 127, 85, .16), rgba(65,127,85,.045) 57%, transparent 70%);
+      filter: blur(7px); z-index: -1;
+    }
+    .wheel-frame {
+      position: relative; width: var(--wheel-size); max-width: 420px; aspect-ratio: 1;
+      display: grid; place-items: center; border-radius: 50%;
+      background: linear-gradient(145deg, #f0d99e, #84683a 24%, #2d261b 42%, #e6cb8e 56%, #67512d 77%, #eddaa8);
+      padding: 11px;
+      box-shadow: 0 25px 45px rgba(0,0,0,.5), 0 0 0 1px rgba(248,224,171,.28);
+    }
+    .wheel-frame::after {
+      position: absolute; inset: 4px; border: 1px solid rgba(255,244,210,.54);
+      border-radius: 50%; content: ''; pointer-events: none;
+    }
+    .wheel {
+      position: relative; width: 100%; height: 100%; border-radius: 50%;
+      overflow: hidden; border: 2px solid #d0b47b;
+      background: #174a35;
+      transform: rotate(0deg);
+      transition: transform 5.2s cubic-bezier(.11,.75,.08,1);
+      box-shadow: inset 0 0 0 5px rgba(0,0,0,.33), inset 0 0 20px rgba(0,0,0,.5);
+      will-change: transform;
+    }
+    .pocket-labels { position: absolute; inset: 0; }
+    .pocket-label {
+      position: absolute; top: 50%; left: 50%; width: 25px; height: 19px;
+      display: grid; place-items: center;
+      color: #fff8e8; font-family: 'DM Mono', monospace; font-size: clamp(8px, 1vw, 10px);
+      font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,.65);
+      transform-origin: center;
+    }
+    .wheel-hub {
+      position: absolute; top: 50%; left: 50%; width: 26%; aspect-ratio: 1;
+      display: grid; place-items: center; border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 5px solid #c5a56a;
+      background: radial-gradient(circle at 34% 26%, #f3dfad, #aa854d 44%, #544329 72%, #d0b77e);
+      box-shadow: 0 0 0 4px rgba(23,24,19,.85), 0 0 0 6px rgba(217,190,134,.7), 0 5px 15px rgba(0,0,0,.55);
+      z-index: 3;
+    }
+    .hub-inner {
+      width: 72%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
+      border: 1px solid rgba(255,246,218,.6); color: #3d3220;
+      font-family: 'Playfair Display', Georgia, serif; font-size: clamp(17px, 3vw, 27px); font-weight: 800;
+      text-shadow: 0 1px rgba(255,255,255,.45);
+    }
+    .ball {
+      position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; border-radius: 50%;
+      margin: -6px 0 0 -6px; z-index: 4;
+      background: radial-gradient(circle at 30% 25%, #fff, #e5e1d4 45%, #8b8b7c 100%);
+      box-shadow: 0 1px 4px rgba(0,0,0,.9), 0 0 8px rgba(255,255,255,.6);
+      transform: rotate(0deg) translateY(-174px);
+      transition: transform 5.2s cubic-bezier(.2,.66,.1,1);
+      will-change: transform;
+    }
+    .wheel-pointer {
+      position: absolute; top: 0; left: 50%; z-index: 5;
+      width: 0; height: 0; transform: translateX(-50%);
+      border-left: 11px solid transparent; border-right: 11px solid transparent;
+      border-top: 23px solid #f6e4b5;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,.7));
+    }
+    .wheel-caption {
+      display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: -2px;
+      color: var(--muted); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .legend { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 2px; }
+    .legend-dot.red { background: var(--red); }
+    .legend-dot.black { background: #59625c; }
+    .legend-dot.green { background: var(--green-bright); }
+
+    .board-card { padding: 19px; }
+    .board-subtitle { margin: 6px 0 16px; color: var(--muted); font-size: 11px; }
+    .number-layout { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 7px; }
+    .number-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(3, 43px); gap: 5px; }
+    .number-btn, .zero-btn, .color-btn {
+      border: 1px solid rgba(231,221,195,.15); border-radius: 6px; cursor: pointer;
+      font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .number-btn:hover, .zero-btn:hover, .color-btn:hover { transform: translateY(-2px); filter: brightness(1.15); }
+    .number-btn.red, .color-btn.red { background: linear-gradient(150deg, #a94343, #7e2f32); }
+    .number-btn.black, .color-btn.black { background: linear-gradient(150deg, #303a33, #1d2520); }
+    .zero-btn { background: linear-gradient(150deg, #278456, #155239); font-size: 16px; }
+    .number-btn.selected, .zero-btn.selected, .color-btn.selected {
+      border-color: var(--gold-light); box-shadow: inset 0 0 0 1px var(--gold-light), 0 0 0 2px rgba(216,185,120,.19), 0 0 16px rgba(216,185,120,.16);
+      color: #fff4d6;
+    }
+    .zero-btn { grid-row: 1 / 4; }
+    .color-bets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .color-btn { min-height: 42px; font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    .selected-bet {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 14px; padding: 11px 13px; border-radius: 9px;
+      background: rgba(216,185,120,.08); border: 1px solid rgba(216,185,120,.18);
+      font-size: 11px; color: var(--muted);
+    }
+    .selected-bet strong { color: var(--gold-light); font-size: 12px; }
+
+    .sidebar { display: grid; gap: 15px; }
+    .host-card { padding: 20px; border-color: rgba(216,185,120,.2); }
+    .host-card .card-heading { margin-bottom: 17px; }
+    .host-title { display: flex; align-items: center; gap: 9px; }
+    .host-icon {
+      display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px;
+      border: 1px solid rgba(216,185,120,.25); background: rgba(216,185,120,.09); color: var(--gold-light);
+      font-size: 13px;
+    }
+    .host-state { color: #9bceaa; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .field { display: grid; gap: 7px; margin-bottom: 14px; }
+    .field label { color: #b8c3b9; font-size: 11px; font-weight: 600; }
+    .input-wrap { position: relative; }
+    .field input {
+      width: 100%; height: 43px; padding: 0 13px; border: 1px solid var(--line-strong); border-radius: 8px;
+      color: var(--text); background: rgba(9,14,10,.48); font-size: 13px;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .field input:focus { border-color: rgba(216,185,120,.7); box-shadow: 0 0 0 3px rgba(216,185,120,.09); outline: none; }
+    .input-suffix { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--gold); font-family: 'DM Mono', monospace; font-size: 10px; pointer-events: none; }
+    .host-note { margin: -2px 0 16px; color: #86958a; font-size: 10px; line-height: 1.55; }
+    .spin-btn {
+      position: relative; width: 100%; min-height: 48px; display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+      border: 1px solid #eed7a4; border-radius: 9px; color: #28251c; cursor: pointer;
+      background: linear-gradient(115deg, #c9a76a, #f0dca9 52%, #c39b57);
+      box-shadow: 0 6px 18px rgba(191,154,88,.16), inset 0 1px rgba(255,255,255,.7);
+      font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+      transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+    }
+    .spin-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 10px 24px rgba(191,154,88,.22); }
+    .spin-btn:active:not(:disabled) { transform: translateY(0); }
+    .spin-btn:disabled { cursor: wait; opacity: .7; }
+    .spin-icon { font-size: 17px; line-height: 1; }
+    .host-footnote { margin: 12px 0 0; color: #758378; text-align: center; font-size: 9px; line-height: 1.5; }
+
+    .result-card { min-height: 133px; padding: 17px; }
+    .result-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .result-top h2 { margin: 0; font-size: 12px; }
+    .result-status { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: .1em; }
+    .result-content { display: flex; align-items: center; gap: 13px; margin-top: 15px; }
+    .result-number {
+      flex: 0 0 53px; width: 53px; height: 53px; display: grid; place-items: center; border-radius: 12px;
+      border: 1px solid var(--line-strong); background: rgba(255,255,255,.035);
+      color: var(--gold-light); font-family: 'DM Mono', monospace; font-size: 22px;
+    }
+    .result-number.red { background: #883737; color: white; }
+    .result-number.black { background: #27312b; color: white; }
+    .result-number.green { background: #1c6a48; color: white; }
+    .result-copy strong { display: block; margin-bottom: 4px; font-size: 12px; }
+    .result-copy span { color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .prize-card { overflow: hidden; padding: 17px; }
+    .prize-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .prize-top h2 { margin: 0; font-size: 12px; }
+    .candy-tag { color: var(--gold); font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .prize-showcase {
+      position: relative; margin-top: 14px; padding: 15px; border-radius: 11px;
+      border: 1px solid rgba(216,185,120,.14);
+      background: radial-gradient(ellipse at 50% 0%, rgba(216,185,120,.13), transparent 73%), rgba(0,0,0,.12);
+      text-align: center;
+    }
+    .candy-art { width: 68px; height: 54px; margin: 0 auto 8px; display: grid; place-items: center; }
+    .candy-art svg { width: 64px; height: 49px; overflow: visible; }
+    .prize-name { display: block; min-height: 18px; color: var(--gold-light); font-size: 11px; font-weight: 700; }
+    .prize-description { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .prize-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .prize-chip { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; color: #aebcaf; font-size: 9px; }
+
+    .history-card { padding: 17px 19px; }
+    .history-list { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .history-empty { padding: 13px; border: 1px dashed var(--line-strong); border-radius: 9px; color: var(--muted); text-align: center; font-size: 10px; }
+    .history-item {
+      display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 10px;
+      padding: 8px 9px; border: 1px solid rgba(255,255,255,.055); border-radius: 8px; background: rgba(255,255,255,.018);
+      animation: history-in .35s ease both;
+    }
+    .history-ball { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 7px; font-family: 'DM Mono', monospace; font-size: 11px; }
+    .history-ball.red { background: #813838; }
+    .history-ball.black { background: #303a33; }
+    .history-ball.green { background: #1a6444; }
+    .history-main { min-width: 0; }
+    .history-main strong { display: block; overflow: hidden; color: #dfe7dc; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .history-main span { display: block; margin-top: 2px; overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .history-outcome { color: #9bceaa; font-family: 'DM Mono', monospace; font-size: 9px; white-space: nowrap; }
+    .history-outcome.miss { color: #b9a99b; }
+
+    .footer {
+      display: flex; justify-content: space-between; gap: 20px; margin-top: 24px; padding: 15px 2px 0;
+      border-top: 1px solid var(--line); color: #738075; font-size: 9px; line-height: 1.5;
+    }
+    .footer strong { color: #aab7ab; font-weight: 600; }
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; z-index: 20; max-width: calc(100vw - 32px);
+      padding: 12px 17px; border: 1px solid rgba(216,185,120,.3); border-radius: 10px;
+      background: #202a22; color: var(--text); box-shadow: 0 15px 40px rgba(0,0,0,.4);
+      font-size: 12px; opacity: 0; pointer-events: none; transform: translate(-50%, 14px);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .confetti { position: fixed; top: -12px; z-index: 30; width: 7px; height: 11px; pointer-events: none; animation: confetti-fall 1.8s ease-in forwards; }
+
+    @keyframes history-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes confetti-fall { to { transform: translate3d(var(--drift), 105vh, 0) rotate(720deg); opacity: 0; } }
+
+    @media (max-width: 1050px) {
+      .workspace { grid-template-columns: minmax(0,1fr) 300px; }
+      .wheel-stage { min-height: 410px; }
+      :root { --wheel-size: min(68vw, 370px); }
+      .ball { transform: rotate(0deg) translateY(-153px); }
+    }
+    @media (max-width: 790px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; }
+      .host-card { grid-row: span 2; }
+      .wheel-stage { min-height: 420px; }
+      :root { --wheel-size: min(76vw, 400px); }
+      .ball { transform: rotate(0deg) translateY(calc(var(--wheel-size) * -.414)); }
+    }
+    @media (max-width: 560px) {
+      .topbar { height: 66px; padding: 0 16px; }
+      .brand-mark { width: 35px; height: 35px; }
+      .brand-name { font-size: 12px; }
+      .brand-sub { font-size: 9px; }
+      .live-pill { padding: 7px 9px; font-size: 9px; }
+      .host-pill { display: none; }
+      .page { padding: 28px 13px 34px; }
+      .intro { align-items: start; }
+      .intro-copy { max-width: 270px; font-size: 11px; }
+      .round-count { min-width: 74px; padding: 9px 10px; }
+      .round-count strong { font-size: 18px; }
+      .round-count span { font-size: 8px; }
+      .wheel-card { padding: 17px 10px 15px; }
+      .wheel-stage { min-height: 0; padding: 23px 0 18px; }
+      :root { --wheel-size: min(88vw, 390px); }
+      .wheel-frame { padding: 8px; }
+      .wheel-caption { gap: 11px; font-size: 8px; }
+      .board-card { padding: 14px 10px; }
+      .number-layout { grid-template-columns: 39px minmax(0,1fr); gap: 4px; }
+      .number-grid { grid-template-rows: repeat(3, 38px); gap: 3px; }
+      .number-btn { font-size: 10px; }
+      .zero-btn { font-size: 13px; }
+      .color-bets { gap: 5px; }
+      .color-btn { min-height: 39px; font-size: 9px; }
+      .sidebar { grid-template-columns: 1fr; }
+      .host-card { grid-row: auto; }
+      .footer { flex-direction: column; gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">S</div>
+      <div>
+        <div class="brand-name">SWEET SPIN</div>
+        <div class="brand-sub">Candy roulette club</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-pill"><span class="live-dot"></span> Tafel open</div>
+      <div class="host-pill">Host control</div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">The sweetest game in town</p>
+        <h1>Spin for something sweet.</h1>
+        <p class="intro-copy">Kies je nummer of kleur, laat het wiel draaien en maak kans op een lekkere verrassing. Iedere prijs is netjes verpakt snoep.</p>
+      </div>
+      <div class="round-count" aria-live="polite">
+        <strong id="round-count">00</strong>
+        <span>Rondes gespeeld</span>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="main-column" aria-label="Roulettetafel">
+        <section class="card wheel-card">
+          <div class="card-heading">
+            <h2>De roulettetafel</h2>
+            <span class="card-kicker">European · 0–36</span>
+          </div>
+          <div class="wheel-stage">
+            <div class="wheel-halo" aria-hidden="true"></div>
+            <div class="wheel-frame">
+              <div class="wheel-pointer" aria-hidden="true"></div>
+              <div class="wheel" id="wheel" aria-label="Roulettewiel met nummers nul tot en met zesendertig">
+                <div class="pocket-labels" id="pocket-labels"></div>
+                <div class="wheel-hub"><div class="hub-inner">S</div></div>
+              </div>
+              <div class="ball" id="ball" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="wheel-caption">
+            <span class="legend"><i class="legend-dot red"></i> Rood</span>
+            <span class="legend"><i class="legend-dot black"></i> Zwart</span>
+            <span class="legend"><i class="legend-dot green"></i> Nul</span>
+          </div>
+        </section>
+
+        <section class="card board-card">
+          <div class="card-heading">
+            <h2>Kies je inzet</h2>
+            <span class="card-kicker">Selecteer één vak</span>
+          </div>
+          <p class="board-subtitle">Kies een kleur of ga voor één specifiek nummer.</p>
+          <div class="number-layout">
+            <button class="zero-btn" type="button" data-number="0" aria-label="Zet in op nul">0</button>
+            <div class="number-grid" id="number-grid"></div>
+          </div>
+          <div class="color-bets">
+            <button class="color-btn red" type="button" data-color="red">Rood</button>
+            <button class="color-btn black" type="button" data-color="black">Zwart</button>
+          </div>
+          <div class="selected-bet">
+            <span>Jouw keuze</span>
+            <strong id="selected-bet">Rood</strong>
+          </div>
+        </section>
+
+        <section class="card history-card">
+          <div class="card-heading">
+            <h2>Recente rondes</h2>
+            <span class="card-kicker">Laatste 5 resultaten</span>
+          </div>
+          <ul class="history-list" id="history-list">
+            <li class="history-empty">De eerste draai moet nog plaatsvinden.</li>
+          </ul>
+        </section>
+      </section>
+
+      <aside class="sidebar" aria-label="Host en spelinformatie">
+        <section class="card host-card">
+          <div class="card-heading">
+            <div class="host-title">
+              <span class="host-icon" aria-hidden="true">H</span>
+              <h2>Hostpaneel</h2>
+            </div>
+            <span class="host-state">● Ready</span>
+          </div>
+          <div class="field">
+            <label for="player-name">Naam van de speler</label>
+            <input id="player-name" name="player-name" type="text" maxlength="32" placeholder="Bijv. Lucas" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="bid-amount">Bedrag dat de speler biedt</label>
+            <div class="input-wrap">
+              <input id="bid-amount" name="bid-amount" type="number" min="1" max="100000" step="1" value="10" inputmode="numeric">
+              <span class="input-suffix">CREDITS</span>
+            </div>
+          </div>
+          <p class="host-note">De host voert het geboden bedrag in. Credits zijn alleen spelpunten: er worden geen betalingen verwerkt.</p>
+          <button class="spin-btn" id="spin-button" type="button">
+            <span class="spin-icon" aria-hidden="true">↻</span>
+            <span id="spin-label">Start de draai</span>
+          </button>
+          <p class="host-footnote">Controleer de speler en het bedrag voordat je de ronde start.</p>
+        </section>
+
+        <section class="card result-card" aria-live="polite" aria-atomic="true">
+          <div class="result-top">
+            <h2>Laatste resultaat</h2>
+            <span class="result-status" id="result-status">Nog niet gedraaid</span>
+          </div>
+          <div class="result-content">
+            <div class="result-number" id="result-number">—</div>
+            <div class="result-copy">
+              <strong id="result-title">Het wiel wacht</strong>
+              <span id="result-description">Jouw resultaat verschijnt hier na de draai.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card prize-card">
+          <div class="prize-top">
+            <h2>De snoepprijzen</h2>
+            <span class="candy-tag">100% verpakt</span>
+          </div>
+          <div class="prize-showcase">
+            <div class="candy-art" aria-hidden="true">
+              <svg viewBox="0 0 90 58" fill="none">
+                <path d="M9 29 1 17l17 5 8-13 8 13h28l8-13 8 13 12-5-8 12 8 12-17-5-8 13-8-13H34l-8 13-8-13-17 5 8-12Z" fill="#DDBB79" stroke="#F1DCA9" stroke-width="1.7" stroke-linejoin="round"/>
+                <rect x="25" y="13" width="40" height="32" rx="7" fill="#A84646" stroke="#F2DCA9" stroke-width="1.8"/>
+                <path d="M34 15v28M56 15v28" stroke="#F5DDA8" stroke-width="2" opacity=".8"/>
+                <path d="M39 23h12M39 29h12M39 35h8" stroke="#FFE9C5" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <strong class="prize-name">Alleen zoete verrassingen</strong>
+            <span class="prize-description">Een prijs wordt alleen bij winst toegekend.</span>
+          </div>
+          <div class="prize-list" aria-label="Mogelijke snoepprijzen">
+            <span class="prize-chip">Chocoladereep</span>
+            <span class="prize-chip">Winegums</span>
+            <span class="prize-chip">Verpakte lolly</span>
+            <span class="prize-chip">Dropmix</span>
+            <span class="prize-chip">Snoepzakje</span>
+            <span class="prize-chip">Snoepbox</span>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <span><strong>SWEET SPIN</strong> · Een kleine draai, een zoete verrassing.</span>
+      <span>Demo-versie · Rondes worden lokaal in deze browser verwerkt.</span>
+    </footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const wheelNumbers = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+      const redNumbers = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+      const prizes = [
+        { name: 'Verpakte chocoladereep', detail: 'Een lekkere chocoladereep, individueel verpakt.' },
+        { name: 'Zakje winegums', detail: 'Een gesloten zakje fruitige winegums.' },
+        { name: 'Verpakte lolly', detail: 'Een individueel verpakte lolly.' },
+        { name: 'Verpakte dropmix', detail: 'Een afgesloten zakje met dropmix.' },
+        { name: 'Snoepzakje', detail: 'Een gevuld en afgesloten zakje snoep.' },
+        { name: 'Snoepbox', detail: 'Een kleine box met afzonderlijk verpakte snoepjes.' }
+      ];
+
+      const wheel = document.getElementById('wheel');
+      const pocketLabels = document.getElementById('pocket-labels');
+      const numberGrid = document.getElementById('number-grid');
+      const ball = document.getElementById('ball');
+      const spinButton = document.getElementById('spin-button');
+      const spinLabel = document.getElementById('spin-label');
+      const playerInput = document.getElementById('player-name');
+      const bidInput = document.getElementById('bid-amount');
+      const selectedBetLabel = document.getElementById('selected-bet');
+      const roundCount = document.getElementById('round-count');
+      const historyList = document.getElementById('history-list');
+      const toast = document.getElementById('toast');
+
+      let selectedBet = { type: 'color', value: 'red' };
+      let wheelRotation = 0;
+      let ballRotation = 0;
+      let spinning = false;
+      let rounds = 0;
+      let wins = 0;
+      let toastTimeout = null;
+
+      function colorOf(number) {
+        if (number === 0) return 'green';
+        return redNumbers.has(number) ? 'red' : 'black';
+      }
+
+      function formatNumber(value) {
+        return new Intl.NumberFormat('nl-NL').format(value);
+      }
+
+      function randomIndex(length) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const limit = Math.floor(4294967296 / length) * length;
+          const sample = new Uint32Array(1);
+          do {
+            window.crypto.getRandomValues(sample);
+          } while (sample[0] >= limit);
+          return sample[0] % length;
+        }
+        return Math.floor(Math.random() * length);
+      }
+
+      function buildWheel() {
+        const step = 360 / wheelNumbers.length;
+        const colors = [];
+        wheelNumbers.forEach(function (number, index) {
+          const start = index * step;
+          const end = (index + 1) * step;
+          const color = number === 0 ? '#267b52' : (redNumbers.has(number) ? '#a94444' : '#202a23');
+          colors.push('#d4b77d ' + start + 'deg ' + (start + 0.16) + 'deg');
+          colors.push(color + ' ' + (start + 0.16) + 'deg ' + (end - 0.16) + 'deg');
+          colors.push('#d4b77d ' + (end - 0.16) + 'deg ' + end + 'deg');
+
+          const label = document.createElement('span');
+          label.className = 'pocket-label';
+          label.textContent = String(number);
+          label.setAttribute('aria-hidden', 'true');
+          const angle = index * step;
+          label.dataset.angle = String(angle);
+          pocketLabels.appendChild(label);
+        });
+        wheel.style.background = 'conic-gradient(from ' + (-step / 2) + 'deg, ' + colors.join(', ') + ')';
+        positionLabels();
+      }
+
+      function positionLabels() {
+        const size = wheel.clientWidth;
+        if (!size) return;
+        const radius = size * 0.365;
+        pocketLabels.querySelectorAll('.pocket-label').forEach(function (label) {
+          const angle = Number(label.dataset.angle);
+          label.style.transform = 'translate(-50%, -50%) rotate(' + angle + 'deg) translateY(-' + radius + 'px) rotate(' + (-angle) + 'deg)';
+        });
+        ball.style.transform = 'rotate(' + ballRotation + 'deg) translateY(-' + (size * 0.425) + 'px)';
+      }
+
+      function buildNumberGrid() {
+        for (let number = 1; number <= 36; number += 1) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'number-btn ' + colorOf(number);
+          button.textContent = String(number);
+          button.dataset.number = String(number);
+          button.setAttribute('aria-label', 'Zet in op ' + number);
+          const column = Math.ceil(number / 3);
+          const row = number % 3 === 0 ? 1 : (number % 3 === 2 ? 2 : 3);
+          button.style.gridColumn = String(column);
+          button.style.gridRow = String(row);
+          numberGrid.appendChild(button);
+        }
+      }
+
+      function getBetName() {
+        if (selectedBet.type === 'number') return 'Nummer ' + selectedBet.value;
+        return selectedBet.value === 'red' ? 'Rood' : 'Zwart';
+      }
+
+      function selectBet(bet) {
+        if (spinning) return;
+        selectedBet = bet;
+        document.querySelectorAll('[data-number], [data-color]').forEach(function (button) {
+          button.classList.remove('selected');
+          button.setAttribute('aria-pressed', 'false');
+        });
+        let active;
+        if (bet.type === 'number') {
+          active = document.querySelector('[data-number="' + bet.value + '"]');
+        } else {
+          active = document.querySelector('[data-color="' + bet.value + '"]');
+        }
+        if (active) {
+          active.classList.add('selected');
+          active.setAttribute('aria-pressed', 'true');
+        }
+        selectedBetLabel.textContent = getBetName();
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(toastTimeout);
+        toastTimeout = window.setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2600);
+      }
+
+      function renderResult(number, playerName, amount, won, prize) {
+        const color = colorOf(number);
+        const resultNumber = document.getElementById('result-number');
+        resultNumber.className = 'result-number ' + color;
+        resultNumber.textContent = String(number);
+        document.getElementById('result-status').textContent = won ? 'Gewonnen' : 'Deze ronde niet';
+        document.getElementById('result-title').textContent = won ? 'Lekker gedaan, ' + playerName + '!' : 'Helaas, geen prijs';
+        document.getElementById('result-description').textContent = won
+          ? prize.name + ' · inzet ' + formatNumber(amount) + ' credits'
+          : 'Inzet: ' + formatNumber(amount) + ' credits · volgende ronde nieuwe kans.';
+        document.querySelector('.host-state').textContent = '● Ronde klaar';
+
+        const prizeName = document.querySelector('.prize-name');
+        const prizeDescription = document.querySelector('.prize-description');
+        if (won) {
+          prizeName.textContent = prize.name;
+          prizeDescription.textContent = prize.detail;
+          launchConfetti();
+        } else {
+          prizeName.textContent = 'Alleen zoete verrassingen';
+          prizeDescription.textContent = 'Een prijs wordt alleen bij winst toegekend.';
+        }
+      }
+
+      function addHistory(number, playerName, betName, won, prize, amount) {
+        const empty = historyList.querySelector('.history-empty');
+        if (empty) empty.remove();
+
+        const item = document.createElement('li');
+        item.className = 'history-item';
+        const ballBadge = document.createElement('span');
+        ballBadge.className = 'history-ball ' + colorOf(number);
+        ballBadge.textContent = String(number);
+
+        const main = document.createElement('span');
+        main.className = 'history-main';
+        const name = document.createElement('strong');
+        name.textContent = playerName + ' · ' + betName;
+        const detail = document.createElement('span');
+        detail.textContent = formatNumber(amount) + ' credits' + (won ? ' · ' + prize.name : ' · geen prijs');
+        main.appendChild(name);
+        main.appendChild(detail);
+
+        const outcome = document.createElement('span');
+        outcome.className = 'history-outcome' + (won ? '' : ' miss');
+        outcome.textContent = won ? 'SNOEP' : 'MIS';
+        item.appendChild(ballBadge);
+        item.appendChild(main);
+        item.appendChild(outcome);
+        historyList.prepend(item);
+        while (historyList.children.length > 5) historyList.removeChild(historyList.lastElementChild);
+      }
+
+      function launchConfetti() {
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) return;
+        const fragments = ['#e5c782', '#8fc7a2', '#b95a58', '#f2e7c8', '#85a7a0'];
+        for (let i = 0; i < 34; i += 1) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti';
+          piece.style.left = (Math.random() * 100) + 'vw';
+          piece.style.background = fragments[randomIndex(fragments.length)];
+          piece.style.setProperty('--drift', ((Math.random() - 0.5) * 230) + 'px');
+          piece.style.animationDelay = (Math.random() * .45) + 's';
+          document.body.appendChild(piece);
+          window.setTimeout(function () { piece.remove(); }, 2400);
+        }
+      }
+
+      function finishSpin(number, playerName, amount, betName, won, prize) {
+        rounds += 1;
+        if (won) wins += 1;
+        roundCount.textContent = String(rounds).padStart(2, '0');
+        renderResult(number, playerName, amount, won, prize);
+        addHistory(number, playerName, betName, won, prize, amount);
+        spinButton.disabled = false;
+        spinLabel.textContent = 'Start de draai';
+        spinning = false;
+        if (won) {
+          showToast(playerName + ' wint ' + prize.name.toLowerCase() + '!');
+        } else {
+          showToast('Nummer ' + number + ' — deze ronde geen snoepprijs.');
+        }
+      }
+
+      function startSpin() {
+        if (spinning) return;
+
+        const playerName = playerInput.value.trim();
+        const amount = Number(bidInput.value);
+        if (!playerName) {
+          playerInput.focus();
+          showToast('De host moet eerst de naam van de speler invullen.');
+          return;
+        }
+        if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000) {
+          bidInput.focus();
+          showToast('Vul een geldig bedrag tussen 1 en 100.000 credits in.');
+          return;
+        }
+
+        spinning = true;
+        spinButton.disabled = true;
+        spinLabel.textContent = 'Het wiel draait...';
+        document.querySelector('.host-state').textContent = '● In beweging';
+        const winningNumber = wheelNumbers[randomIndex(wheelNumbers.length)];
+        const winningColor = colorOf(winningNumber);
+        const betName = getBetName();
+        const won = selectedBet.type === 'number'
+          ? winningNumber === selectedBet.value
+          : winningColor === selectedBet.value;
+        const prize = won ? prizes[randomIndex(prizes.length)] : null;
+
+        const step = 360 / wheelNumbers.length;
+        const index = wheelNumbers.indexOf(winningNumber);
+        const centerAngle = index * step;
+        const wantedAngle = ((360 - centerAngle) % 360 + 360) % 360;
+        const currentAngle = ((wheelRotation % 360) + 360) % 360;
+        const adjustment = ((wantedAngle - currentAngle) + 360) % 360;
+        wheelRotation += 360 * 7 + adjustment;
+        ballRotation -= 360 * 8;
+
+        wheel.style.transform = 'rotate(' + wheelRotation + 'deg)';
+        ball.style.transform = 'rotate(' + ballRotation + 'deg) translateY(-' + (wheel.clientWidth * 0.425) + 'px)';
+
+        const duration = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 80 : 5400;
+        window.setTimeout(function () {
+          finishSpin(winningNumber, playerName, amount, betName, won, prize);
+        }, duration);
+      }
+
+      numberGrid.addEventListener('click', function (event) {
+        const button = event.target.closest('[data-number]');
+        if (!button) return;
+        selectBet({ type: 'number', value: Number(button.dataset.number) });
+      });
+      document.querySelector('.zero-btn').addEventListener('click', function () {
+        selectBet({ type: 'number', value: 0 });
+      });
+      document.querySelectorAll('[data-color]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          selectBet({ type: 'color', value: button.dataset.color });
+        });
+      });
+      spinButton.addEventListener('click', startSpin);
+      bidInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') startSpin();
+      });
+
+      buildWheel();
+      buildNumberGrid();
+      selectBet(selectedBet);
+      positionLabels();
+      window.addEventListener('resize', positionLabels);
+    }());
+  </script>
+</body>
+</html>
