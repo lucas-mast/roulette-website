@@ -599,6 +599,24 @@
       .table-fullscreen-shell.fullscreen-fallback .table-brandline { font-size: 6px; }
     }
 
+
+    .table-spin-btn {
+      width: 100%; min-height: 43px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      margin-top: 13px; padding: 9px 14px; border: 1px solid #f0d9a6; border-radius: 7px;
+      color: #28251c; cursor: pointer;
+      background: linear-gradient(110deg, #c7a267, #f0dca9 52%, #c39b57);
+      box-shadow: 0 5px 14px rgba(8,20,12,.25), inset 0 1px rgba(255,255,255,.65);
+      font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase;
+      transition: transform .2s ease, filter .2s ease, opacity .2s ease;
+    }
+    .table-spin-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
+    .table-spin-btn:active:not(:disabled) { transform: translateY(0); }
+    .table-spin-btn:disabled { cursor: wait; opacity: .62; }
+    .table-spin-btn .spin-icon { font-size: 16px; }
+    .table-spin-btn:disabled .spin-icon { animation: spin-wait 1s linear infinite; }
+    @keyframes spin-wait { to { transform: rotate(360deg); } }
+    .field input::placeholder { color: #718075; opacity: 1; }
+
   </style>
 </head>
 <body>
@@ -687,6 +705,10 @@
                       <span>Jouw keuze</span>
                       <strong id="selected-bet">Rood</strong>
                     </div>
+                    <button class="table-spin-btn" id="table-spin-button" type="button">
+                      <span class="spin-icon" aria-hidden="true">↻</span>
+                      <span id="table-spin-label">Start de draai</span>
+                    </button>
                   </div>
                 </div>
                 <div class="table-bottomline">
@@ -721,21 +743,21 @@
           </div>
           <div class="field">
             <label for="player-name">Naam van de speler</label>
-            <input id="player-name" name="player-name" type="text" maxlength="32" placeholder="Bijv. Lucas" autocomplete="off">
+            <input id="player-name" name="player-name" type="text" maxlength="32" placeholder="Optioneel · bijv. Lucas" autocomplete="off">
           </div>
           <div class="field">
             <label for="bid-amount">Bedrag dat de speler biedt</label>
             <div class="input-wrap">
-              <input id="bid-amount" name="bid-amount" type="number" min="1" max="100000" step="1" value="10" inputmode="numeric">
+              <input id="bid-amount" name="bid-amount" type="number" min="1" max="100000" step="1" value="" placeholder="Optioneel" inputmode="numeric">
               <span class="input-suffix">CREDITS</span>
             </div>
           </div>
-          <p class="host-note">De host voert het geboden bedrag in. Credits zijn alleen spelpunten: er worden geen betalingen verwerkt.</p>
+          <p class="host-note">Naam en bod zijn optioneel. Credits zijn alleen spelpunten: er worden geen betalingen verwerkt.</p>
           <button class="spin-btn" id="spin-button" type="button">
             <span class="spin-icon" aria-hidden="true">↻</span>
             <span id="spin-label">Start de draai</span>
           </button>
-          <p class="host-footnote">Controleer de speler en het bedrag voordat je de ronde start.</p>
+          <p class="host-footnote">Je kunt direct starten of eerst de gegevens invullen.</p>
         </section>
 
         <section class="card result-card" aria-live="polite" aria-atomic="true">
@@ -809,6 +831,8 @@
       const ball = document.getElementById('ball');
       const spinButton = document.getElementById('spin-button');
       const spinLabel = document.getElementById('spin-label');
+      const tableSpinButton = document.getElementById('table-spin-button');
+      const tableSpinLabel = document.getElementById('table-spin-label');
       const playerInput = document.getElementById('player-name');
       const bidInput = document.getElementById('bid-amount');
       const selectedBetLabel = document.getElementById('selected-bet');
@@ -1059,9 +1083,10 @@
         resultNumber.textContent = String(number);
         document.getElementById('result-status').textContent = won ? 'Gewonnen' : 'Deze ronde niet';
         document.getElementById('result-title').textContent = won ? 'Lekker gedaan, ' + playerName + '!' : 'Helaas, geen prijs';
+        const bidSummary = amount === null ? 'geen bod opgegeven' : formatNumber(amount) + ' credits';
         document.getElementById('result-description').textContent = won
-          ? prize.name + ' · inzet ' + formatNumber(amount) + ' credits'
-          : 'Inzet: ' + formatNumber(amount) + ' credits · volgende ronde nieuwe kans.';
+          ? prize.name + ' · ' + bidSummary
+          : 'Bod: ' + bidSummary + ' · volgende ronde nieuwe kans.';
         document.querySelector('.host-state').textContent = '● Ronde klaar';
 
         const prizeName = document.querySelector('.prize-name');
@@ -1091,7 +1116,8 @@
         const name = document.createElement('strong');
         name.textContent = playerName + ' · ' + betName;
         const detail = document.createElement('span');
-        detail.textContent = formatNumber(amount) + ' credits' + (won ? ' · ' + prize.name : ' · geen prijs');
+        const bidSummary = amount === null ? 'geen bod opgegeven' : formatNumber(amount) + ' credits';
+        detail.textContent = bidSummary + (won ? ' · ' + prize.name : ' · geen prijs');
         main.appendChild(name);
         main.appendChild(detail);
 
@@ -1128,7 +1154,9 @@
         renderResult(number, playerName, amount, won, prize);
         addHistory(number, playerName, betName, won, prize, amount);
         spinButton.disabled = false;
+        tableSpinButton.disabled = false;
         spinLabel.textContent = 'Start de draai';
+        tableSpinLabel.textContent = 'Start de draai';
         spinning = false;
         if (won) {
           showToast(playerName + ' wint ' + prize.name.toLowerCase() + '!');
@@ -1140,22 +1168,20 @@
       function startSpin() {
         if (spinning) return;
 
-        const playerName = playerInput.value.trim();
-        const amount = Number(bidInput.value);
-        if (!playerName) {
-          playerInput.focus();
-          showToast('De host moet eerst de naam van de speler invullen.');
-          return;
-        }
-        if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000) {
+        const playerName = playerInput.value.trim() || 'Speler';
+        const bidValue = bidInput.value.trim();
+        const amount = bidValue === '' ? null : Number(bidValue);
+        if (amount !== null && (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000)) {
           bidInput.focus();
-          showToast('Vul een geldig bedrag tussen 1 en 100.000 credits in.');
+          showToast('Laat het bod leeg of vul een bedrag tussen 1 en 100.000 credits in.');
           return;
         }
 
         spinning = true;
         spinButton.disabled = true;
+        tableSpinButton.disabled = true;
         spinLabel.textContent = 'Het wiel draait...';
+        tableSpinLabel.textContent = 'Het wiel draait...';
         document.querySelector('.host-state').textContent = '● In beweging';
         const winningNumber = wheelNumbers[randomIndex(wheelNumbers.length)];
         const winningColor = colorOf(winningNumber);
@@ -1197,6 +1223,7 @@
         });
       });
       spinButton.addEventListener('click', startSpin);
+      tableSpinButton.addEventListener('click', startSpin);
       bidInput.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') startSpin();
       });
