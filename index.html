@@ -371,6 +371,168 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
+
+    /* Interactive 3D roulette table */
+    :root { --wheel-size: clamp(225px, 28vw, 340px); }
+    .card { border-color: transparent; background: transparent; box-shadow: none; }
+    .wheel-card { padding: 5px 0 0; overflow: visible; }
+    .wheel-card::before { display: none; }
+    .workspace { grid-template-columns: minmax(0, 1fr) 305px; gap: 26px; }
+    .main-column { gap: 24px; }
+    .table-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 13px 2px 0; color: var(--muted);
+    }
+    .drag-instruction {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .drag-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-bright); box-shadow: 0 0 10px rgba(66,168,119,.5); }
+    .reset-view {
+      border: 0; border-bottom: 1px solid rgba(216,185,120,.35); padding: 5px 1px;
+      background: transparent; color: var(--gold-light); cursor: pointer; font-size: 10px;
+      transition: color .2s ease, border-color .2s ease;
+    }
+    .reset-view:hover { color: #fff1ce; border-color: var(--gold-light); }
+    .table-viewport {
+      position: relative; display: grid; place-items: center; width: 100%; min-height: 590px;
+      padding: 24px 8px 58px; perspective: 1450px; perspective-origin: 50% 45%;
+      overflow: visible; cursor: grab; touch-action: pan-y; user-select: none;
+    }
+    .table-viewport.is-dragging { cursor: grabbing; }
+    .roulette-table {
+      position: relative; width: 100%; max-width: 1120px; height: 490px;
+      border: 13px solid #76552f; border-radius: 45px;
+      background: linear-gradient(145deg, #d5b476, #6f512e 24%, #30251a 58%, #b28d54);
+      box-shadow: 0 40px 55px rgba(0,0,0,.48), 0 12px 0 #33251a, 0 14px 0 #9b7542, inset 0 2px 4px rgba(255,239,198,.62);
+      transform: rotateX(24deg) rotateY(-7deg);
+      transform-style: preserve-3d; will-change: transform;
+    }
+    .roulette-table::before {
+      content: ''; position: absolute; z-index: -1; inset: 10px 12px -26px;
+      border-radius: 38px; background: linear-gradient(180deg, #4c3823, #241b13);
+      transform: translateZ(-24px); box-shadow: 0 23px 25px rgba(0,0,0,.32);
+    }
+    .table-top {
+      position: absolute; inset: 12px; display: flex; flex-direction: column;
+      padding: 12px 21px 10px; overflow: hidden; border: 1px solid rgba(239,220,174,.34);
+      border-radius: 31px;
+      background:
+        radial-gradient(ellipse at 46% 48%, rgba(69,128,84,.38), transparent 66%),
+        repeating-linear-gradient(117deg, rgba(255,255,255,.012) 0 1px, transparent 1px 5px),
+        linear-gradient(135deg, #205b40, #17462f 55%, #123a29);
+      box-shadow: inset 0 2px 18px rgba(0,0,0,.24), inset 0 0 0 5px rgba(8,38,25,.2);
+      transform: translateZ(2px); transform-style: preserve-3d;
+    }
+    .table-brandline, .table-bottomline {
+      display: flex; justify-content: space-between; gap: 15px; flex: 0 0 auto;
+      color: rgba(231,211,164,.83); font-family: 'DM Mono', monospace;
+      font-size: 8px; letter-spacing: .17em;
+    }
+    .table-brandline { padding: 1px 4px 12px; border-bottom: 1px solid rgba(230,211,167,.2); }
+    .table-brandline i { color: #e3c98f; font-style: normal; }
+    .table-bottomline { padding: 10px 4px 0; border-top: 1px solid rgba(230,211,167,.2); font-size: 7px; }
+    .table-bottomline b { padding: 0 4px; color: #e6c987; }
+    .table-layout {
+      display: grid; grid-template-columns: minmax(240px, .82fr) minmax(0, 1.35fr);
+      align-items: center; gap: clamp(18px, 3vw, 42px); flex: 1 1 auto; min-height: 0;
+      padding: 12px 12px 14px;
+      transform-style: preserve-3d;
+    }
+    .wheel-dock { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; transform: translateZ(25px); }
+    .wheel-stage { display: grid; place-items: center; position: relative; width: 100%; min-height: 0; padding: 0; isolation: isolate; }
+    .wheel-halo { width: 100%; max-width: 400px; background: radial-gradient(circle, rgba(5,20,12,.25), transparent 70%); filter: blur(12px); }
+    .wheel-frame { width: var(--wheel-size); max-width: 100%; padding: 9px; box-shadow: 0 16px 25px rgba(0,0,0,.38), 0 0 0 1px rgba(248,224,171,.25); }
+    .wheel { border-color: #c3a56c; }
+    .wheel-caption { margin-top: 14px; gap: 15px; font-size: 8px; color: rgba(237,228,202,.76); }
+    .pocket-label { font-size: clamp(7px, .8vw, 9px); }
+    .wheel-pointer { top: -1px; }
+    .ball { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+    .betting-dock { min-width: 0; padding: 0 2px; transform: translateZ(16px); }
+    .betting-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 13px; }
+    .betting-label strong { color: #f3e4bd; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 600; }
+    .betting-label span { color: rgba(231,215,177,.66); font-family: 'DM Mono', monospace; font-size: 7px; letter-spacing: .11em; text-align: right; }
+    .number-layout { grid-template-columns: 42px minmax(0, 1fr); gap: 4px; }
+    .number-grid { grid-template-rows: repeat(3, minmax(39px, 1fr)); gap: 2px; }
+    .number-btn, .zero-btn, .color-btn {
+      border-color: rgba(240,224,185,.22); border-radius: 3px;
+      box-shadow: inset 0 1px rgba(255,255,255,.06); font-size: 11px;
+    }
+    .number-btn.red { background: linear-gradient(145deg, #974342, #873637); }
+    .number-btn.black { background: linear-gradient(145deg, #26362e, #1b2922); }
+    .zero-btn { font-size: 14px; }
+    .number-btn.selected, .zero-btn.selected, .color-btn.selected {
+      border-color: #f1dba8; box-shadow: inset 0 0 0 1px #f1dba8, 0 0 13px rgba(240,216,161,.28);
+    }
+    .color-bets { gap: 5px; margin-top: 7px; }
+    .color-btn { min-height: 35px; font-size: 9px; }
+    .selected-bet {
+      margin-top: 10px; padding: 8px 2px 0; border: 0; border-top: 1px solid rgba(230,211,167,.2);
+      border-radius: 0; background: transparent; color: rgba(239,228,202,.7); font-size: 10px;
+    }
+    .selected-bet strong { color: #f5dfac; font-size: 11px; }
+    .host-card, .result-card, .prize-card, .history-card {
+      border: 1px solid rgba(232,218,181,.09); border-radius: 14px;
+      background: linear-gradient(145deg, rgba(30,40,33,.56), rgba(21,28,23,.44));
+      box-shadow: none;
+    }
+    .host-card { padding: 19px; }
+    .result-card, .prize-card, .history-card { padding: 17px; }
+    .number-btn:hover, .zero-btn:hover, .color-btn:hover { transform: translateY(-1px); }
+    @media (max-width: 1050px) {
+      .workspace { grid-template-columns: minmax(0,1fr) 285px; gap: 18px; }
+      .table-viewport { min-height: 550px; }
+      .roulette-table { height: 455px; }
+      .table-layout { gap: 18px; grid-template-columns: minmax(215px,.78fr) minmax(0,1.3fr); padding-inline: 5px; }
+      :root { --wheel-size: clamp(210px, 25vw, 285px); }
+      .number-layout { grid-template-columns: 34px minmax(0,1fr); }
+      .number-grid { grid-template-rows: repeat(3, minmax(34px,1fr)); }
+    }
+    @media (max-width: 790px) {
+      .workspace { grid-template-columns: 1fr; }
+      .table-viewport { min-height: 0; padding: 20px 8px 48px; }
+      .roulette-table { height: auto; min-height: 700px; max-width: 680px; transform: rotateX(13deg) rotateY(-5deg); }
+      .table-top { position: relative; inset: auto; min-height: 670px; }
+      .table-layout { grid-template-columns: 1fr; gap: 22px; padding: 17px 10px 13px; }
+      .wheel-dock { transform: translateZ(18px); }
+      .betting-dock { transform: translateZ(12px); width: min(100%, 510px); margin: 0 auto; }
+      :root { --wheel-size: clamp(215px, 40vw, 300px); }
+      .number-layout { grid-template-columns: 48px minmax(0,1fr); }
+      .number-grid { grid-template-rows: repeat(3, 39px); gap: 3px; }
+      .number-btn { font-size: 12px; }
+      .color-btn { min-height: 38px; }
+      .betting-label strong { font-size: 19px; }
+      .wheel-caption { margin-top: 10px; }
+      .sidebar { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; }
+      .host-card { grid-row: span 2; }
+    }
+    @media (max-width: 560px) {
+      .page { padding-top: 25px; }
+      .table-toolbar { margin-top: 11px; }
+      .table-viewport { padding: 14px 2px 38px; perspective: 1050px; }
+      .roulette-table { width: 100%; min-height: 620px; border-width: 8px; border-radius: 30px; transform: rotateX(12deg) rotateY(-3deg); }
+      .table-top { min-height: 600px; inset: 8px; padding: 10px 9px 8px; border-radius: 22px; }
+      .table-brandline { font-size: 6px; letter-spacing: .1em; padding-bottom: 9px; }
+      .table-bottomline { font-size: 6px; letter-spacing: .09em; }
+      .table-layout { gap: 18px; padding: 14px 2px 12px; }
+      :root { --wheel-size: clamp(205px, 63vw, 255px); }
+      .wheel-frame { padding: 7px; }
+      .wheel-caption { gap: 11px; font-size: 7px; }
+      .betting-dock { width: 100%; }
+      .betting-label strong { font-size: 17px; }
+      .betting-label span { font-size: 6px; }
+      .number-layout { grid-template-columns: 37px minmax(0,1fr); gap: 3px; }
+      .number-grid { grid-template-rows: repeat(3, 34px); gap: 2px; }
+      .number-btn, .zero-btn { font-size: 10px; }
+      .color-btn { min-height: 34px; font-size: 8px; }
+      .selected-bet { margin-top: 8px; }
+      .sidebar { grid-template-columns: 1fr; }
+      .host-card { grid-row: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .roulette-table { transition: none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -406,43 +568,63 @@
         <section class="card wheel-card">
           <div class="card-heading">
             <h2>De roulettetafel</h2>
-            <span class="card-kicker">European · 0–36</span>
+            <span class="card-kicker">3D tafel · Europees 0–36</span>
           </div>
-          <div class="wheel-stage">
-            <div class="wheel-halo" aria-hidden="true"></div>
-            <div class="wheel-frame">
-              <div class="wheel-pointer" aria-hidden="true"></div>
-              <div class="wheel" id="wheel" aria-label="Roulettewiel met nummers nul tot en met zesendertig">
-                <div class="pocket-labels" id="pocket-labels"></div>
-                <div class="wheel-hub"><div class="hub-inner">S</div></div>
+          <div class="table-toolbar">
+            <span class="drag-instruction"><span class="drag-dot"></span> Sleep om de tafel te draaien</span>
+            <button class="reset-view" id="reset-view" type="button">Herstel camerahoek ↺</button>
+          </div>
+          <div class="table-viewport" id="table-viewport" aria-label="3D roulettetafel. Sleep met je muis om de tafel vanuit een andere hoek te bekijken.">
+            <div class="roulette-table" id="roulette-table">
+              <div class="table-top">
+                <div class="table-brandline">
+                  <span>SWEET SPIN <i>—</i> CLUB</span>
+                  <span>EUROPEAN ROULETTE <i>·</i> 37 POCKETS</span>
+                </div>
+                <div class="table-layout">
+                  <div class="wheel-dock">
+                    <div class="wheel-stage">
+                      <div class="wheel-halo" aria-hidden="true"></div>
+                      <div class="wheel-frame">
+                        <div class="wheel-pointer" aria-hidden="true"></div>
+                        <div class="wheel" id="wheel" aria-label="Roulettewiel met nummers nul tot en met zesendertig">
+                          <div class="pocket-labels" id="pocket-labels"></div>
+                          <div class="wheel-hub"><div class="hub-inner">S</div></div>
+                        </div>
+                        <div class="ball" id="ball" aria-hidden="true"></div>
+                      </div>
+                    </div>
+                    <div class="wheel-caption">
+                      <span class="legend"><i class="legend-dot red"></i> Rood</span>
+                      <span class="legend"><i class="legend-dot black"></i> Zwart</span>
+                      <span class="legend"><i class="legend-dot green"></i> Nul</span>
+                    </div>
+                  </div>
+                  <div class="betting-dock">
+                    <div class="betting-label">
+                      <strong>Kies je vak</strong>
+                      <span>SELECT YOUR NUMBER OR COLOUR</span>
+                    </div>
+                    <div class="number-layout">
+                      <button class="zero-btn" type="button" data-number="0" aria-label="Zet in op nul">0</button>
+                      <div class="number-grid" id="number-grid"></div>
+                    </div>
+                    <div class="color-bets">
+                      <button class="color-btn red" type="button" data-color="red">Rood</button>
+                      <button class="color-btn black" type="button" data-color="black">Zwart</button>
+                    </div>
+                    <div class="selected-bet">
+                      <span>Jouw keuze</span>
+                      <strong id="selected-bet">Rood</strong>
+                    </div>
+                  </div>
+                </div>
+                <div class="table-bottomline">
+                  <span>GOOD LUCK <b>✦</b> HAVE FUN</span>
+                  <span>ONLY WRAPPED CANDY PRIZES</span>
+                </div>
               </div>
-              <div class="ball" id="ball" aria-hidden="true"></div>
             </div>
-          </div>
-          <div class="wheel-caption">
-            <span class="legend"><i class="legend-dot red"></i> Rood</span>
-            <span class="legend"><i class="legend-dot black"></i> Zwart</span>
-            <span class="legend"><i class="legend-dot green"></i> Nul</span>
-          </div>
-        </section>
-
-        <section class="card board-card">
-          <div class="card-heading">
-            <h2>Kies je inzet</h2>
-            <span class="card-kicker">Selecteer één vak</span>
-          </div>
-          <p class="board-subtitle">Kies een kleur of ga voor één specifiek nummer.</p>
-          <div class="number-layout">
-            <button class="zero-btn" type="button" data-number="0" aria-label="Zet in op nul">0</button>
-            <div class="number-grid" id="number-grid"></div>
-          </div>
-          <div class="color-bets">
-            <button class="color-btn red" type="button" data-color="red">Rood</button>
-            <button class="color-btn black" type="button" data-color="black">Zwart</button>
-          </div>
-          <div class="selected-bet">
-            <span>Jouw keuze</span>
-            <strong id="selected-bet">Rood</strong>
           </div>
         </section>
 
@@ -562,6 +744,9 @@
       const roundCount = document.getElementById('round-count');
       const historyList = document.getElementById('history-list');
       const toast = document.getElementById('toast');
+      const tableViewport = document.getElementById('table-viewport');
+      const rouletteTable = document.getElementById('roulette-table');
+      const resetViewButton = document.getElementById('reset-view');
 
       let selectedBet = { type: 'color', value: 'red' };
       let wheelRotation = 0;
@@ -624,6 +809,64 @@
           label.style.transform = 'translate(-50%, -50%) rotate(' + angle + 'deg) translateY(-' + radius + 'px) rotate(' + (-angle) + 'deg)';
         });
         ball.style.transform = 'rotate(' + ballRotation + 'deg) translateY(-' + (size * 0.425) + 'px)';
+      }
+
+
+      function setupTableOrbit() {
+        if (!tableViewport || !rouletteTable) return;
+        let rotationX = window.matchMedia('(max-width: 790px)').matches ? 13 : 24;
+        let rotationY = window.matchMedia('(max-width: 790px)').matches ? -5 : -7;
+        let pointerId = null;
+        let previousX = 0;
+        let previousY = 0;
+        let moved = false;
+
+        function applyRotation(animated) {
+          rouletteTable.style.transition = animated ? 'transform 650ms cubic-bezier(.2,.75,.2,1)' : 'transform 70ms linear';
+          rouletteTable.style.transform = 'rotateX(' + rotationX + 'deg) rotateY(' + rotationY + 'deg)';
+        }
+
+        tableViewport.addEventListener('pointerdown', function (event) {
+          if (event.target.closest('button, input, a, select, textarea')) return;
+          pointerId = event.pointerId;
+          previousX = event.clientX;
+          previousY = event.clientY;
+          moved = false;
+          tableViewport.classList.add('is-dragging');
+          try { tableViewport.setPointerCapture(pointerId); } catch (_) {}
+        });
+
+        tableViewport.addEventListener('pointermove', function (event) {
+          if (pointerId === null || event.pointerId !== pointerId) return;
+          const deltaX = event.clientX - previousX;
+          const deltaY = event.clientY - previousY;
+          if (Math.abs(deltaX) + Math.abs(deltaY) > 1) moved = true;
+          rotationY += deltaX * .42;
+          rotationX = Math.max(5, Math.min(58, rotationX - deltaY * .28));
+          previousX = event.clientX;
+          previousY = event.clientY;
+          applyRotation(false);
+        });
+
+        function stopDragging(event) {
+          if (pointerId === null || (event && event.pointerId !== pointerId)) return;
+          pointerId = null;
+          tableViewport.classList.remove('is-dragging');
+          if (moved) applyRotation(false);
+        }
+
+        tableViewport.addEventListener('pointerup', stopDragging);
+        tableViewport.addEventListener('pointercancel', stopDragging);
+        tableViewport.addEventListener('lostpointercapture', stopDragging);
+
+        if (resetViewButton) {
+          resetViewButton.addEventListener('click', function () {
+            rotationX = window.matchMedia('(max-width: 790px)').matches ? 13 : 24;
+            rotationY = window.matchMedia('(max-width: 790px)').matches ? -5 : -7;
+            applyRotation(true);
+          });
+        }
+        applyRotation(false);
       }
 
       function buildNumberGrid() {
@@ -830,6 +1073,7 @@
       selectBet(selectedBet);
       positionLabels();
       window.addEventListener('resize', positionLabels);
+      setupTableOrbit();
     }());
   </script>
 </body>
