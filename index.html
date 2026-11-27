@@ -617,6 +617,113 @@
     @keyframes spin-wait { to { transform: rotate(360deg); } }
     .field input::placeholder { color: #718075; opacity: 1; }
 
+
+    /* Fullscreen table should use the available screen instead of floating in it. */
+    .table-fullscreen-shell:fullscreen,
+    .table-fullscreen-shell.fullscreen-fallback {
+      --wheel-size: min(62vh, 620px);
+      padding: 8px clamp(12px, 2vw, 28px) 10px;
+    }
+    .table-fullscreen-shell:fullscreen .table-toolbar,
+    .table-fullscreen-shell.fullscreen-fallback .table-toolbar {
+      margin-top: 8px;
+    }
+    .table-fullscreen-shell:fullscreen .table-viewport,
+    .table-fullscreen-shell.fullscreen-fallback .table-viewport {
+      padding: 7px 4px 9px;
+    }
+    .table-fullscreen-shell:fullscreen .roulette-table,
+    .table-fullscreen-shell.fullscreen-fallback .roulette-table {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      max-width: none;
+    }
+    .table-fullscreen-shell:fullscreen .table-top,
+    .table-fullscreen-shell.fullscreen-fallback .table-top {
+      padding: 15px clamp(18px, 2.2vw, 36px) 12px;
+    }
+    .table-fullscreen-shell:fullscreen .table-layout,
+    .table-fullscreen-shell.fullscreen-fallback .table-layout {
+      grid-template-columns: minmax(320px, .9fr) minmax(0, 1.35fr);
+      gap: clamp(24px, 4vw, 72px);
+      padding: 12px clamp(8px, 1.5vw, 24px);
+    }
+    .table-fullscreen-shell:fullscreen .number-grid,
+    .table-fullscreen-shell.fullscreen-fallback .number-grid {
+      grid-template-rows: repeat(3, clamp(48px, 7.5vh, 76px));
+      gap: clamp(3px, .45vh, 6px);
+    }
+    .table-fullscreen-shell:fullscreen .number-btn,
+    .table-fullscreen-shell.fullscreen-fallback .number-btn {
+      font-size: clamp(13px, 1.15vw, 18px);
+    }
+    .table-fullscreen-shell:fullscreen .zero-btn,
+    .table-fullscreen-shell.fullscreen-fallback .zero-btn {
+      font-size: clamp(16px, 1.35vw, 21px);
+    }
+    .table-fullscreen-shell:fullscreen .color-btn,
+    .table-fullscreen-shell.fullscreen-fallback .color-btn {
+      min-height: clamp(42px, 5.5vh, 60px);
+      font-size: clamp(11px, .9vw, 15px);
+    }
+    .table-fullscreen-shell:fullscreen .betting-label strong,
+    .table-fullscreen-shell.fullscreen-fallback .betting-label strong {
+      font-size: clamp(22px, 2vw, 31px);
+    }
+    .table-fullscreen-shell:fullscreen .betting-label span,
+    .table-fullscreen-shell.fullscreen-fallback .betting-label span {
+      font-size: clamp(8px, .65vw, 11px);
+    }
+    .table-fullscreen-shell:fullscreen .table-spin-btn,
+    .table-fullscreen-shell.fullscreen-fallback .table-spin-btn {
+      min-height: clamp(48px, 6vh, 66px);
+      margin-top: clamp(12px, 1.6vh, 20px);
+      font-size: clamp(11px, .9vw, 15px);
+    }
+    .table-fullscreen-shell:fullscreen .wheel-caption,
+    .table-fullscreen-shell.fullscreen-fallback .wheel-caption {
+      gap: clamp(12px, 1.6vw, 24px);
+      margin-top: 15px;
+      font-size: clamp(8px, .65vw, 11px);
+    }
+    @media (max-width: 1050px) and (min-width: 791px) {
+      .table-fullscreen-shell:fullscreen,
+      .table-fullscreen-shell.fullscreen-fallback { --wheel-size: min(48vh, 450px); }
+      .table-fullscreen-shell:fullscreen .table-layout,
+      .table-fullscreen-shell.fullscreen-fallback .table-layout {
+        grid-template-columns: minmax(260px, .8fr) minmax(0, 1.3fr);
+        gap: 22px;
+      }
+    }
+    @media (max-width: 790px) {
+      .table-fullscreen-shell:fullscreen,
+      .table-fullscreen-shell.fullscreen-fallback {
+        --wheel-size: min(42vw, 330px);
+        padding: 10px;
+      }
+      .table-fullscreen-shell:fullscreen .table-viewport,
+      .table-fullscreen-shell.fullscreen-fallback .table-viewport {
+        flex: 1 1 auto;
+        overflow: auto;
+      }
+      .table-fullscreen-shell:fullscreen .roulette-table,
+      .table-fullscreen-shell.fullscreen-fallback .roulette-table {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+      }
+      .table-fullscreen-shell:fullscreen .table-layout,
+      .table-fullscreen-shell.fullscreen-fallback .table-layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .table-fullscreen-shell:fullscreen .number-grid,
+      .table-fullscreen-shell.fullscreen-fallback .number-grid {
+        grid-template-rows: repeat(3, 44px);
+      }
+    }
+
   </style>
 </head>
 <body>
