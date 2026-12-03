@@ -724,6 +724,220 @@
       }
     }
 
+
+    /* Larger wheel-first layout: betting controls sit below the wheel. */
+    .table-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 12px;
+      min-height: 0;
+      flex: 1 1 auto;
+      padding: 8px 12px 10px;
+    }
+    .wheel-dock {
+      order: 1;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      transform: translateZ(25px);
+    }
+    .wheel-stage {
+      flex: 1 1 auto;
+      height: 100%;
+      min-height: 0;
+    }
+    .wheel-frame {
+      width: min(var(--wheel-size), 100%);
+      max-width: 100%;
+    }
+    .betting-dock {
+      order: 2;
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 7px;
+      width: 100%;
+      padding: 0 2px;
+      transform: translateZ(16px);
+    }
+    .number-layout { grid-template-columns: 42px minmax(0, 1fr); gap: 4px; }
+    .number-grid { grid-template-rows: repeat(3, 32px); gap: 3px; }
+    .color-bets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 0; }
+    .color-btn { min-height: 32px; }
+    .selected-bet {
+      margin: 0;
+      padding: 3px 2px 0;
+      border: 0;
+      background: transparent;
+      min-height: 18px;
+    }
+    .table-spin-btn {
+      order: 3;
+      flex: 0 0 auto;
+      width: 100%;
+      min-height: 43px;
+      margin: 2px 0 0;
+      transform: translateZ(18px);
+    }
+    .table-spin-btn:hover:not(:disabled) { transform: translateY(-2px) translateZ(18px); }
+
+    @media (max-width: 790px) {
+      .table-layout { display: flex; flex-direction: column; gap: 15px; }
+      .wheel-dock { flex: 0 0 auto; }
+      .wheel-stage { height: auto; }
+      .betting-dock { width: min(100%, 560px); margin: 0 auto; }
+      .table-spin-btn { width: 100%; }
+    }
+    @media (max-width: 560px) {
+      .number-grid { grid-template-rows: repeat(3, 31px); gap: 2px; }
+      .number-layout { grid-template-columns: 37px minmax(0,1fr); gap: 3px; }
+      .color-btn { min-height: 31px; }
+    }
+
+    /* Fullscreen gives most of the table to the roulette wheel. */
+    .table-fullscreen-shell:fullscreen,
+    .table-fullscreen-shell.fullscreen-fallback {
+      --wheel-size: min(49vh, 610px);
+      padding: 6px clamp(12px, 1.8vw, 28px) 8px;
+      gap: 0;
+    }
+    .table-fullscreen-shell:fullscreen .table-toolbar,
+    .table-fullscreen-shell.fullscreen-fallback .table-toolbar {
+      margin: 5px 2px 0;
+    }
+    .table-fullscreen-shell:fullscreen .table-viewport,
+    .table-fullscreen-shell.fullscreen-fallback .table-viewport {
+      min-height: 0;
+      padding: 3px 2px 6px;
+      flex: 1 1 0;
+      display: grid;
+      place-items: stretch;
+      overflow: hidden;
+    }
+    .table-fullscreen-shell:fullscreen .roulette-table,
+    .table-fullscreen-shell.fullscreen-fallback .roulette-table {
+      height: 100%;
+      width: 100%;
+      max-width: none;
+      min-height: 0;
+    }
+    .table-fullscreen-shell:fullscreen .table-top,
+    .table-fullscreen-shell.fullscreen-fallback .table-top {
+      inset: 10px;
+      padding: 10px clamp(14px, 2vw, 30px) 8px;
+    }
+    .table-fullscreen-shell:fullscreen .table-layout,
+    .table-fullscreen-shell.fullscreen-fallback .table-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 4px 8px 5px;
+    }
+    .table-fullscreen-shell:fullscreen .wheel-dock,
+    .table-fullscreen-shell.fullscreen-fallback .wheel-dock {
+      flex: 1 1 auto;
+      min-height: 0;
+      transform: translateZ(30px);
+    }
+    .table-fullscreen-shell:fullscreen .wheel-stage,
+    .table-fullscreen-shell.fullscreen-fallback .wheel-stage {
+      height: 100%;
+      min-height: 0;
+    }
+    .table-fullscreen-shell:fullscreen .wheel-frame,
+    .table-fullscreen-shell.fullscreen-fallback .wheel-frame {
+      width: var(--wheel-size);
+      max-width: 100%;
+    }
+    .table-fullscreen-shell:fullscreen .wheel-caption,
+    .table-fullscreen-shell.fullscreen-fallback .wheel-caption {
+      margin-top: 5px;
+    }
+    .table-fullscreen-shell:fullscreen .betting-dock,
+    .table-fullscreen-shell.fullscreen-fallback .betting-dock {
+      width: 100%;
+      flex: 0 0 auto;
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      transform: translateZ(18px);
+    }
+    .table-fullscreen-shell:fullscreen .number-grid,
+    .table-fullscreen-shell.fullscreen-fallback .number-grid {
+      grid-template-rows: repeat(3, clamp(26px, 3.8vh, 38px));
+      gap: 3px;
+    }
+    .table-fullscreen-shell:fullscreen .number-layout,
+    .table-fullscreen-shell.fullscreen-fallback .number-layout {
+      grid-template-columns: clamp(36px, 4vw, 54px) minmax(0,1fr);
+    }
+    .table-fullscreen-shell:fullscreen .color-btn,
+    .table-fullscreen-shell.fullscreen-fallback .color-btn {
+      min-height: clamp(27px, 3.8vh, 38px);
+    }
+    .table-fullscreen-shell:fullscreen .selected-bet,
+    .table-fullscreen-shell.fullscreen-fallback .selected-bet {
+      min-height: 14px;
+      padding-top: 0;
+    }
+    .table-fullscreen-shell:fullscreen .table-spin-btn,
+    .table-fullscreen-shell.fullscreen-fallback .table-spin-btn {
+      width: 100%;
+      min-height: clamp(35px, 4.5vh, 48px);
+      margin: 3px 0 0;
+      transform: translateZ(20px);
+    }
+    .table-fullscreen-shell:fullscreen .table-bottomline,
+    .table-fullscreen-shell.fullscreen-fallback .table-bottomline {
+      padding-top: 5px;
+    }
+    @media (max-width: 790px) {
+      .table-fullscreen-shell:fullscreen,
+      .table-fullscreen-shell.fullscreen-fallback {
+        --wheel-size: min(40vh, 360px);
+      }
+      .table-fullscreen-shell:fullscreen .table-layout,
+      .table-fullscreen-shell.fullscreen-fallback .table-layout {
+        gap: 8px;
+      }
+      .table-fullscreen-shell:fullscreen .wheel-dock,
+      .table-fullscreen-shell.fullscreen-fallback .wheel-dock {
+        flex: 0 0 auto;
+        min-height: min(43vh, 380px);
+      }
+      .table-fullscreen-shell:fullscreen .wheel-stage,
+      .table-fullscreen-shell.fullscreen-fallback .wheel-stage {
+        height: auto;
+      }
+      .table-fullscreen-shell:fullscreen .number-grid,
+      .table-fullscreen-shell.fullscreen-fallback .number-grid {
+        grid-template-rows: repeat(3, 30px);
+      }
+      .table-fullscreen-shell:fullscreen .table-viewport,
+      .table-fullscreen-shell.fullscreen-fallback .table-viewport {
+        overflow: auto;
+      }
+      .table-fullscreen-shell:fullscreen .roulette-table,
+      .table-fullscreen-shell.fullscreen-fallback .roulette-table {
+        height: auto;
+        min-height: 0;
+      }
+      .table-fullscreen-shell:fullscreen .table-top,
+      .table-fullscreen-shell.fullscreen-fallback .table-top {
+        position: relative;
+        inset: auto;
+        min-height: 0;
+      }
+    }
+    @media (max-width: 560px) {
+      .table-fullscreen-shell:fullscreen,
+      .table-fullscreen-shell.fullscreen-fallback {
+        --wheel-size: min(38vh, 280px);
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -796,10 +1010,6 @@
                     </div>
                   </div>
                   <div class="betting-dock">
-                    <div class="betting-label">
-                      <strong>Kies je vak</strong>
-                      <span>SELECT YOUR NUMBER OR COLOUR</span>
-                    </div>
                     <div class="number-layout">
                       <button class="zero-btn" type="button" data-number="0" aria-label="Zet in op nul">0</button>
                       <div class="number-grid" id="number-grid"></div>
@@ -812,12 +1022,12 @@
                       <span>Jouw keuze</span>
                       <strong id="selected-bet">Rood</strong>
                     </div>
-                    <button class="table-spin-btn" id="table-spin-button" type="button">
-                      <span class="spin-icon" aria-hidden="true">↻</span>
-                      <span id="table-spin-label">Start de draai</span>
-                    </button>
                   </div>
                 </div>
+                <button class="table-spin-btn" id="table-spin-button" type="button">
+                  <span class="spin-icon" aria-hidden="true">↻</span>
+                  <span id="table-spin-label">Start de draai</span>
+                </button>
                 <div class="table-bottomline">
                   <span>GOOD LUCK <b>✦</b> HAVE FUN</span>
                   <span>ONLY WRAPPED CANDY PRIZES</span>
