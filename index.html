@@ -938,6 +938,125 @@
       }
     }
 
+
+    /* Clean roulette-only table: no betting tiles inside the 3D view. */
+    :root { --wheel-size: clamp(310px, 34vw, 470px); }
+    .table-layout {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      flex: 1 1 auto;
+      min-height: 0;
+      gap: 0;
+      padding: 4px 8px;
+    }
+    .wheel-dock {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      transform: translateZ(28px);
+    }
+    .wheel-stage {
+      display: grid;
+      flex: 1 1 auto;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+    }
+    .wheel-frame {
+      width: var(--wheel-size);
+      max-width: 100%;
+      padding: 10px;
+    }
+    .wheel-caption { margin-top: 5px; }
+    .table-spin-btn {
+      display: flex;
+      width: 100%;
+      min-height: 48px;
+      margin: 8px 0 0;
+      transform: translateZ(20px);
+    }
+    .table-spin-btn:hover:not(:disabled) { transform: translateY(-2px) translateZ(20px); }
+    .table-bottomline { margin-top: 5px; }
+
+    @media (max-width: 1050px) {
+      :root { --wheel-size: clamp(290px, 39vw, 410px); }
+    }
+    @media (max-width: 790px) {
+      :root { --wheel-size: min(68vw, 390px); }
+      .table-layout { display: flex; flex-direction: column; min-height: 0; }
+      .wheel-dock { flex: 1 1 auto; }
+      .wheel-stage { height: 100%; }
+      .table-spin-btn { width: 100%; }
+    }
+    @media (max-width: 560px) {
+      :root { --wheel-size: min(74vw, 330px); }
+      .table-layout { padding: 4px 2px; }
+      .wheel-frame { padding: 7px; }
+      .table-spin-btn { min-height: 43px; }
+    }
+
+    /* In fullscreen, let the roulette wheel occupy the space freed by the removed betting grid. */
+    .table-fullscreen-shell:fullscreen,
+    .table-fullscreen-shell.fullscreen-fallback {
+      --wheel-size: min(68vh, 760px);
+    }
+    .table-fullscreen-shell:fullscreen .table-layout,
+    .table-fullscreen-shell.fullscreen-fallback .table-layout {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0;
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 2px 8px;
+    }
+    .table-fullscreen-shell:fullscreen .wheel-dock,
+    .table-fullscreen-shell.fullscreen-fallback .wheel-dock {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .table-fullscreen-shell:fullscreen .wheel-stage,
+    .table-fullscreen-shell.fullscreen-fallback .wheel-stage {
+      height: 100%;
+      min-height: 0;
+    }
+    .table-fullscreen-shell:fullscreen .wheel-frame,
+    .table-fullscreen-shell.fullscreen-fallback .wheel-frame {
+      width: var(--wheel-size);
+      max-width: 100%;
+    }
+    .table-fullscreen-shell:fullscreen .wheel-caption,
+    .table-fullscreen-shell.fullscreen-fallback .wheel-caption {
+      margin-top: 4px;
+    }
+    .table-fullscreen-shell:fullscreen .table-spin-btn,
+    .table-fullscreen-shell.fullscreen-fallback .table-spin-btn {
+      width: 100%;
+      min-height: clamp(44px, 6vh, 64px);
+      margin: 6px 0 0;
+    }
+    @media (max-width: 790px) {
+      .table-fullscreen-shell:fullscreen,
+      .table-fullscreen-shell.fullscreen-fallback {
+        --wheel-size: min(58vh, 430px);
+      }
+    }
+    @media (max-width: 560px) {
+      .table-fullscreen-shell:fullscreen,
+      .table-fullscreen-shell.fullscreen-fallback {
+        --wheel-size: min(54vh, 330px);
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1007,20 +1126,6 @@
                       <span class="legend"><i class="legend-dot red"></i> Rood</span>
                       <span class="legend"><i class="legend-dot black"></i> Zwart</span>
                       <span class="legend"><i class="legend-dot green"></i> Nul</span>
-                    </div>
-                  </div>
-                  <div class="betting-dock">
-                    <div class="number-layout">
-                      <button class="zero-btn" type="button" data-number="0" aria-label="Zet in op nul">0</button>
-                      <div class="number-grid" id="number-grid"></div>
-                    </div>
-                    <div class="color-bets">
-                      <button class="color-btn red" type="button" data-color="red">Rood</button>
-                      <button class="color-btn black" type="button" data-color="black">Zwart</button>
-                    </div>
-                    <div class="selected-bet">
-                      <span>Jouw keuze</span>
-                      <strong id="selected-bet">Rood</strong>
                     </div>
                   </div>
                 </div>
@@ -1144,7 +1249,6 @@
 
       const wheel = document.getElementById('wheel');
       const pocketLabels = document.getElementById('pocket-labels');
-      const numberGrid = document.getElementById('number-grid');
       const ball = document.getElementById('ball');
       const spinButton = document.getElementById('spin-button');
       const spinLabel = document.getElementById('spin-label');
@@ -1152,7 +1256,6 @@
       const tableSpinLabel = document.getElementById('table-spin-label');
       const playerInput = document.getElementById('player-name');
       const bidInput = document.getElementById('bid-amount');
-      const selectedBetLabel = document.getElementById('selected-bet');
       const roundCount = document.getElementById('round-count');
       const historyList = document.getElementById('history-list');
       const toast = document.getElementById('toast');
@@ -1343,45 +1446,9 @@
         });
       }
 
-      function buildNumberGrid() {
-        for (let number = 1; number <= 36; number += 1) {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'number-btn ' + colorOf(number);
-          button.textContent = String(number);
-          button.dataset.number = String(number);
-          button.setAttribute('aria-label', 'Zet in op ' + number);
-          const column = Math.ceil(number / 3);
-          const row = number % 3 === 0 ? 1 : (number % 3 === 2 ? 2 : 3);
-          button.style.gridColumn = String(column);
-          button.style.gridRow = String(row);
-          numberGrid.appendChild(button);
-        }
-      }
-
       function getBetName() {
         if (selectedBet.type === 'number') return 'Nummer ' + selectedBet.value;
         return selectedBet.value === 'red' ? 'Rood' : 'Zwart';
-      }
-
-      function selectBet(bet) {
-        if (spinning) return;
-        selectedBet = bet;
-        document.querySelectorAll('[data-number], [data-color]').forEach(function (button) {
-          button.classList.remove('selected');
-          button.setAttribute('aria-pressed', 'false');
-        });
-        let active;
-        if (bet.type === 'number') {
-          active = document.querySelector('[data-number="' + bet.value + '"]');
-        } else {
-          active = document.querySelector('[data-color="' + bet.value + '"]');
-        }
-        if (active) {
-          active.classList.add('selected');
-          active.setAttribute('aria-pressed', 'true');
-        }
-        selectedBetLabel.textContent = getBetName();
       }
 
       function showToast(message) {
@@ -1526,19 +1593,6 @@
         }, duration);
       }
 
-      numberGrid.addEventListener('click', function (event) {
-        const button = event.target.closest('[data-number]');
-        if (!button) return;
-        selectBet({ type: 'number', value: Number(button.dataset.number) });
-      });
-      document.querySelector('.zero-btn').addEventListener('click', function () {
-        selectBet({ type: 'number', value: 0 });
-      });
-      document.querySelectorAll('[data-color]').forEach(function (button) {
-        button.addEventListener('click', function () {
-          selectBet({ type: 'color', value: button.dataset.color });
-        });
-      });
       spinButton.addEventListener('click', startSpin);
       tableSpinButton.addEventListener('click', startSpin);
       bidInput.addEventListener('keydown', function (event) {
@@ -1546,8 +1600,6 @@
       });
 
       buildWheel();
-      buildNumberGrid();
-      selectBet(selectedBet);
       positionLabels();
       window.addEventListener('resize', positionLabels);
       setupTableOrbit();
