@@ -1742,7 +1742,7 @@
           controllerConnection=controllerPeer.connect(hostPeerId(code),{reliable:true,metadata:{app:'sweet-spin',role:'controller'}});
           controllerConnection.on('open',function(){
             if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
-            controllerConnectButton.disabled=false;controllerConnectButton.textContent='Verbonden';
+            controllerConnectButton.disabled=true;controllerConnectButton.textContent='Verbonden';
             controllerBoardPanel.hidden=false;setupControllerStatus('Verbonden. Kies één van de 39 vakken.',true,false);
             controllerConnection.send({type:'controller-ready'});sendControllerSelection();
           });
