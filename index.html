@@ -1209,6 +1209,89 @@
       }
     }
 
+
+    .connection-card{padding:18px;border:1px solid rgba(216,185,120,.2);border-radius:14px;background:linear-gradient(145deg,rgba(30,40,33,.56),rgba(21,28,23,.44));box-shadow:none}
+    .connection-card .card-heading{margin-bottom:14px}
+    .connection-room{display:flex;flex-direction:column;gap:5px;margin:12px 0 9px;padding:13px;border:1px solid rgba(216,185,120,.18);border-radius:9px;background:rgba(0,0,0,.18);text-align:center}
+    .connection-caption{color:var(--muted);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em}
+    .connection-room strong{color:var(--gold-light);font-family:'DM Mono',monospace;font-size:24px;letter-spacing:.16em}
+    .connection-note{margin:0 0 12px;color:var(--muted);font-size:10px;line-height:1.55}
+    .connection-primary,.connection-secondary{width:100%;min-height:39px;border-radius:8px;cursor:pointer;font-size:10px;font-weight:700;transition:filter .2s ease,transform .2s ease,opacity .2s ease}
+    .connection-primary{border:1px solid #e6d09f;color:#28251c;background:linear-gradient(115deg,#c9a76a,#f0dca9 52%,#c39b57)}
+    .connection-secondary{margin-top:7px;border:1px solid var(--line-strong);color:var(--gold-light);background:rgba(216,185,120,.06)}
+    .connection-primary:disabled{opacity:.48;cursor:wait}
+    .connection-primary:hover:not(:disabled),.connection-secondary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .connection-selection{margin-top:11px;color:#a9b5aa;font-size:10px;text-align:center}
+    .controller-app{display:none;min-height:100vh}
+    body.controller-mode{min-width:320px;background:radial-gradient(ellipse at 50% -18%,rgba(56,111,76,.24),transparent 50%),var(--bg)}
+    body.controller-mode .topbar,body.controller-mode .page{display:none!important}
+    body.controller-mode #controller-app{display:block}
+    .controller-header{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px clamp(16px,4vw,54px);border-bottom:1px solid var(--line);background:rgba(16,21,16,.82);backdrop-filter:blur(16px)}
+    .controller-status-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+    .controller-status-pill.connected{color:#a4d5b3;border-color:rgba(112,201,148,.3);background:rgba(112,201,148,.06)}
+    .controller-status-pill.error{color:#e5a19b;border-color:rgba(189,76,76,.35)}
+    .controller-main{width:min(940px,100%);margin:0 auto;padding:35px clamp(14px,3vw,30px) 28px}
+    .controller-intro{margin-bottom:23px}
+    .controller-intro h1{font-size:clamp(30px,5vw,43px)}
+    .controller-intro p:last-child{max-width:610px;margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+    .controller-connect-card,.controller-board-card{border:1px solid var(--line);border-radius:17px;padding:clamp(16px,3vw,25px);background:linear-gradient(145deg,rgba(30,40,33,.96),rgba(21,28,23,.98));box-shadow:0 17px 45px rgba(0,0,0,.18)}
+    .controller-connect-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.85fr);gap:25px;align-items:center;margin-bottom:20px}
+    .controller-connect-card h2,.controller-board-heading h2{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:23px}
+    .controller-connect-card p:not(.eyebrow),.controller-board-heading p:not(.eyebrow){margin:7px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+    .controller-connect-form{display:grid;gap:8px}
+    .controller-connect-form label{color:#bdc9bd;font-size:11px;font-weight:700}
+    .controller-code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+    .controller-code-row input{min-width:0;height:45px;padding:0 12px;border:1px solid var(--line-strong);border-radius:8px;color:var(--gold-light);background:rgba(8,13,9,.55);font-family:'DM Mono',monospace;font-size:15px;letter-spacing:.13em;text-transform:uppercase}
+    .controller-code-row button{min-width:108px;padding:0 14px;border:1px solid #e6d09f;border-radius:8px;color:#28251c;background:linear-gradient(115deg,#c9a76a,#f0dca9 52%,#c39b57);cursor:pointer;font-size:10px;font-weight:800;text-transform:uppercase}
+    .controller-code-row button:disabled{opacity:.6;cursor:wait}
+    .controller-connect-status{min-height:16px;color:var(--muted);font-size:10px;line-height:1.5}
+    .controller-board-card[hidden]{display:none!important}
+    .controller-board-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:18px}
+    .controller-selection{min-width:145px;padding:10px 13px;border:1px solid rgba(216,185,120,.18);border-radius:9px;background:rgba(216,185,120,.06);text-align:right}
+    .controller-selection span{display:block;color:var(--muted);font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.13em}
+    .controller-selection strong{display:block;margin-top:4px;color:var(--gold-light);font-size:12px}
+    .controller-number-layout{display:grid;grid-template-columns:55px minmax(0,1fr);gap:7px}
+    .controller-number-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(3,54px);gap:5px}
+    .controller-number-btn,.controller-color-btn{border:1px solid rgba(231,221,195,.17);border-radius:7px;color:#fff8e8;cursor:pointer;font-family:'DM Mono',monospace;font-size:14px;font-weight:700;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease,border-color .16s ease}
+    .controller-number-btn.red,.controller-color-btn.red{background:linear-gradient(145deg,#a94343,#7e2f32)}
+    .controller-number-btn.black,.controller-color-btn.black{background:linear-gradient(145deg,#303a33,#1d2520)}
+    .controller-number-btn.green{background:linear-gradient(145deg,#278456,#155239)}
+    .controller-number-btn:hover:not(:disabled),.controller-color-btn:hover:not(:disabled){filter:brightness(1.14);transform:translateY(-2px)}
+    .controller-number-btn.selected,.controller-color-btn.selected{border-color:var(--gold-light);box-shadow:inset 0 0 0 1px var(--gold-light),0 0 0 2px rgba(216,185,120,.22),0 0 16px rgba(216,185,120,.17)}
+    .controller-number-btn:disabled,.controller-color-btn:disabled{opacity:.58;cursor:wait}
+    .controller-zero{grid-row:1/4;font-size:19px}
+    .controller-color-bets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .controller-color-btn{min-height:48px;font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:.08em}
+    .controller-result{display:flex;align-items:center;gap:9px;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;color:var(--muted);background:rgba(0,0,0,.12);font-size:11px;line-height:1.5}
+    .controller-result.won{color:#f0dca9;border-color:rgba(216,185,120,.36);background:rgba(216,185,120,.1)}
+    .controller-result-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#748579}
+    .controller-result.won .controller-result-dot{background:#e4c47f;box-shadow:0 0 10px rgba(228,196,127,.65)}
+    .controller-footer{margin:22px 0 0;color:#718075;font-size:9px;text-align:center}
+    body.controller-mode .confetti{position:fixed;z-index:2000}
+    @media(max-width:720px){
+      .controller-connect-card{grid-template-columns:1fr;gap:16px}
+      .controller-board-heading{align-items:stretch;flex-direction:column}
+      .controller-selection{text-align:left}
+      .controller-number-grid{grid-template-rows:repeat(3,43px);gap:3px}
+      .controller-number-layout{grid-template-columns:42px minmax(0,1fr);gap:4px}
+      .controller-number-btn{font-size:12px}
+    }
+    @media(max-width:420px){
+      .controller-header{min-height:64px;padding:10px 13px}
+      .controller-header .brand-mark{width:34px;height:34px}
+      .controller-header .brand-name{font-size:12px}
+      .controller-header .brand-sub{font-size:8px}
+      .controller-status-pill{padding:7px 8px;font-size:8px}
+      .controller-main{padding-top:25px}
+      .controller-number-layout{grid-template-columns:34px minmax(0,1fr);gap:3px}
+      .controller-number-grid{grid-template-rows:repeat(3,37px);gap:2px}
+      .controller-number-btn{border-radius:4px;font-size:10px}
+      .controller-zero{font-size:15px}
+      .controller-color-btn{min-height:40px;font-size:10px}
+      .controller-code-row button{min-width:90px;padding:0 10px}
+      .controller-code-row input{font-size:13px}
+    }
+
   </style>
 </head>
 <body>
@@ -1334,6 +1417,18 @@
           <p class="host-footnote">Je kunt direct starten of eerst de gegevens invullen.</p>
         </section>
 
+        <section class="card connection-card">
+          <div class="card-heading">
+            <div class="host-title"><span class="host-icon" aria-hidden="true">↔</span><h2>Tweede apparaat</h2></div>
+            <span class="host-state" id="display-connection-status">● Verbinden...</span>
+          </div>
+          <div class="connection-room"><span class="connection-caption">SESSIECODE</span><strong id="display-room-code">────────</strong></div>
+          <p class="connection-note">Open de controller op het tweede apparaat. De controllerlink bevat deze code al.</p>
+          <button class="connection-primary" id="copy-controller-link" type="button" disabled>Controllerlink kopiëren</button>
+          <button class="connection-secondary" id="new-session-button" type="button">Nieuwe sessiecode</button>
+          <div class="connection-selection" id="display-selection-status">Wacht op de selectie van de controller.</div>
+        </section>
+
         <section class="card result-card" aria-live="polite" aria-atomic="true">
           <div class="result-top">
             <h2>Laatste resultaat</h2>
@@ -1382,319 +1477,443 @@
       <span>Demo-versie · Rondes worden lokaal in deze browser verwerkt.</span>
     </footer>
   </main>
+
+  <div class="controller-app" id="controller-app">
+    <header class="controller-header">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">S</div><div><div class="brand-name">SWEET SPIN</div><div class="brand-sub">Remote roulette controller</div></div></div>
+      <div class="controller-status-pill" id="controller-status-pill"><span class="live-dot"></span><span id="controller-status-text">Niet verbonden</span></div>
+    </header>
+    <main class="controller-main">
+      <section class="controller-intro"><p class="eyebrow">Second screen experience</p><h1>Jij kiest. Het wiel draait.</h1><p>Selecteer één van de 39 vakken. Je keuze verschijnt direct op het rouletteapparaat.</p></section>
+      <section class="controller-connect-card">
+        <div><p class="eyebrow">Verbinden met apparaat 1</p><h2>Roulettetafel koppelen</h2><p>Vul de sessiecode in die op het rouletteapparaat staat, of open de controllerlink die daar wordt gedeeld.</p></div>
+        <div class="controller-connect-form"><label for="controller-room-code">Sessiecode</label><div class="controller-code-row"><input id="controller-room-code" type="text" maxlength="12" placeholder="Bijv. 8K4P1Q7M" autocomplete="off" spellcheck="false"><button id="controller-connect-button" type="button">Verbinden</button></div><div class="controller-connect-status" id="controller-connect-status" role="status">Nog niet verbonden met een roulettetafel.</div></div>
+      </section>
+      <section class="controller-board-card" id="controller-board-panel" hidden>
+        <div class="controller-board-heading"><div><p class="eyebrow">Your selection</p><h2>Kies één vak</h2><p>37 nummers en 2 kleurvakken. Selecteer precies één optie.</p></div><div class="controller-selection"><span>JOUW KEUZE</span><strong id="controller-selection-label">Nog niets gekozen</strong></div></div>
+        <div class="controller-number-layout"><button class="controller-number-btn controller-zero" id="controller-zero" type="button" data-controller-number="0" aria-label="Selecteer nul">0</button><div class="controller-number-grid" id="controller-number-grid"></div></div>
+        <div class="controller-color-bets"><button class="controller-color-btn red" type="button" data-controller-color="red">ROOD</button><button class="controller-color-btn black" type="button" data-controller-color="black">ZWART</button></div>
+        <div class="controller-result" id="controller-result" aria-live="polite"><span class="controller-result-dot"></span><span id="controller-result-text">Je selectie wordt doorgestuurd naar het rouletteapparaat.</span></div>
+      </section>
+      <p class="controller-footer">SWEET SPIN · Alleen verpakt snoep als prijs.</p>
+    </main>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <script>
     (function () {
       'use strict';
-
-      const wheelNumbers = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
-      const redNumbers = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-      const prizes = [
-        { name: 'Verpakte chocoladereep', detail: 'Een lekkere chocoladereep, individueel verpakt.' },
-        { name: 'Zakje winegums', detail: 'Een gesloten zakje fruitige winegums.' },
-        { name: 'Verpakte lolly', detail: 'Een individueel verpakte lolly.' },
-        { name: 'Verpakte dropmix', detail: 'Een afgesloten zakje met dropmix.' },
-        { name: 'Snoepzakje', detail: 'Een gevuld en afgesloten zakje snoep.' },
-        { name: 'Snoepbox', detail: 'Een kleine box met afzonderlijk verpakte snoepjes.' }
+      const wheelNumbers=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+      const redNumbers=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+      const prizes=[
+        {name:'Verpakte chocoladereep',detail:'Een lekkere chocoladereep, individueel verpakt.'},
+        {name:'Zakje winegums',detail:'Een gesloten zakje fruitige winegums.'},
+        {name:'Verpakte lolly',detail:'Een individueel verpakte lolly.'},
+        {name:'Verpakte dropmix',detail:'Een afgesloten zakje met dropmix.'},
+        {name:'Snoepzakje',detail:'Een gevuld en afgesloten zakje snoep.'},
+        {name:'Snoepbox',detail:'Een kleine box met afzonderlijk verpakte snoepjes.'}
       ];
+      const PEER_OPTIONS={host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1};
+      const ROOM_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-      const wheel = document.getElementById('wheel');
-      const pocketLabels = document.getElementById('pocket-labels');
-      const ball = document.getElementById('ball');
-      const spinButton = document.getElementById('spin-button');
-      const spinLabel = document.getElementById('spin-label');
-      const wheelSpinButton = document.getElementById('wheel-spin-button');
-      const wheelSpinIcon = document.getElementById('wheel-spin-icon');
-      const playerInput = document.getElementById('player-name');
-      const bidInput = document.getElementById('bid-amount');
-      const roundCount = document.getElementById('round-count');
-      const historyList = document.getElementById('history-list');
-      const toast = document.getElementById('toast');
-      const fullscreenShell = document.getElementById('table-fullscreen-shell');
-      const fullscreenButton = document.getElementById('fullscreen-toggle');
+      const wheel=document.getElementById('wheel');
+      const pocketLabels=document.getElementById('pocket-labels');
+      const ball=document.getElementById('ball');
+      const spinButton=document.getElementById('spin-button');
+      const spinLabel=document.getElementById('spin-label');
+      const wheelSpinButton=document.getElementById('wheel-spin-button');
+      const wheelSpinIcon=document.getElementById('wheel-spin-icon');
+      const playerInput=document.getElementById('player-name');
+      const bidInput=document.getElementById('bid-amount');
+      const roundCount=document.getElementById('round-count');
+      const historyList=document.getElementById('history-list');
+      const toast=document.getElementById('toast');
+      const fullscreenShell=document.getElementById('table-fullscreen-shell');
+      const fullscreenButton=document.getElementById('fullscreen-toggle');
 
-      let selectedBet = { type: 'color', value: 'red' };
-      let wheelRotation = 0;
-      let ballRotation = 0;
-      let spinning = false;
-      let rounds = 0;
-      let wins = 0;
-      let toastTimeout = null;
+      const displayStatus=document.getElementById('display-connection-status');
+      const displayRoomCode=document.getElementById('display-room-code');
+      const displaySelectionStatus=document.getElementById('display-selection-status');
+      const copyControllerLinkButton=document.getElementById('copy-controller-link');
+      const newSessionButton=document.getElementById('new-session-button');
 
-      function colorOf(number) {
-        if (number === 0) return 'green';
-        return redNumbers.has(number) ? 'red' : 'black';
-      }
+      const controllerRoomInput=document.getElementById('controller-room-code');
+      const controllerConnectButton=document.getElementById('controller-connect-button');
+      const controllerConnectStatus=document.getElementById('controller-connect-status');
+      const controllerStatusPill=document.getElementById('controller-status-pill');
+      const controllerStatusText=document.getElementById('controller-status-text');
+      const controllerBoardPanel=document.getElementById('controller-board-panel');
+      const controllerNumberGrid=document.getElementById('controller-number-grid');
+      const controllerZero=document.getElementById('controller-zero');
+      const controllerSelectionLabel=document.getElementById('controller-selection-label');
+      const controllerResult=document.getElementById('controller-result');
+      const controllerResultText=document.getElementById('controller-result-text');
 
-      function formatNumber(value) {
-        return new Intl.NumberFormat('nl-NL').format(value);
-      }
+      let selectedBet=null,wheelRotation=0,ballRotation=0,spinning=false,rounds=0,wins=0,toastTimeout=null;
+      let hostPeer=null,hostConnection=null,hostRoomCode='';
+      let controllerPeer=null,controllerConnection=null,controllerSelectedBet=null,controllerIsSpinning=false,controllerConnectTimeout=null;
+      const isControllerMode=new URLSearchParams(window.location.search).get('mode')==='controller';
 
-      function randomIndex(length) {
-        if (window.crypto && window.crypto.getRandomValues) {
-          const limit = Math.floor(4294967296 / length) * length;
-          const sample = new Uint32Array(1);
-          do {
-            window.crypto.getRandomValues(sample);
-          } while (sample[0] >= limit);
-          return sample[0] % length;
+      function colorOf(number){if(number===0)return 'green';return redNumbers.has(number)?'red':'black';}
+      function formatNumber(value){return new Intl.NumberFormat('nl-NL').format(value);}
+      function randomIndex(length){
+        if(window.crypto&&window.crypto.getRandomValues){
+          const limit=Math.floor(4294967296/length)*length,sample=new Uint32Array(1);
+          do{window.crypto.getRandomValues(sample);}while(sample[0]>=limit);
+          return sample[0]%length;
         }
-        return Math.floor(Math.random() * length);
+        return Math.floor(Math.random()*length);
       }
-
-      function buildWheel() {
-        const step = 360 / wheelNumbers.length;
-        const colors = [];
-        wheelNumbers.forEach(function (number, index) {
-          const start = index * step;
-          const end = (index + 1) * step;
-          const color = number === 0 ? '#267b52' : (redNumbers.has(number) ? '#a94444' : '#202a23');
-          colors.push('#d4b77d ' + start + 'deg ' + (start + 0.16) + 'deg');
-          colors.push(color + ' ' + (start + 0.16) + 'deg ' + (end - 0.16) + 'deg');
-          colors.push('#d4b77d ' + (end - 0.16) + 'deg ' + end + 'deg');
-
-          const label = document.createElement('span');
-          label.className = 'pocket-label';
-          label.textContent = String(number);
-          label.setAttribute('aria-hidden', 'true');
-          const angle = index * step;
-          label.dataset.angle = String(angle);
-          pocketLabels.appendChild(label);
-        });
-        wheel.style.background = 'conic-gradient(from ' + (-step / 2) + 'deg, ' + colors.join(', ') + ')';
-        positionLabels();
+      function randomRoomCode(){
+        const bytes=new Uint8Array(8);
+        if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(bytes);
+        else for(let i=0;i<bytes.length;i+=1)bytes[i]=Math.floor(Math.random()*256);
+        return Array.from(bytes,b=>ROOM_ALPHABET[b%ROOM_ALPHABET.length]).join('');
       }
-
-      function positionLabels() {
-        const size = wheel.clientWidth;
-        if (!size) return;
-        const radius = size * 0.365;
-        pocketLabels.querySelectorAll('.pocket-label').forEach(function (label) {
-          const angle = Number(label.dataset.angle);
-          label.style.transform = 'translate(-50%, -50%) rotate(' + angle + 'deg) translateY(-' + radius + 'px) rotate(' + (-angle) + 'deg)';
-        });
-        ball.style.transform = 'rotate(' + ballRotation + 'deg) translateY(-' + (size * 0.425) + 'px)';
+      function hostPeerId(code){return 'sweetspin-'+code;}
+      function normalizeRoomCode(value){return String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);}
+      function betName(bet){
+        if(!bet)return 'Geen selectie';
+        if(bet.type==='number')return 'Nummer '+bet.value;
+        return bet.value==='red'?'Rood':'Zwart';
       }
-
-
-      function setupTableFullscreen() {
-        if (!fullscreenShell || !fullscreenButton) return;
-
-        function isFullscreen() {
-          return document.fullscreenElement === fullscreenShell
-            || document.webkitFullscreenElement === fullscreenShell
-            || fullscreenShell.classList.contains('fullscreen-fallback');
-        }
-
-        function updateFullscreenButton() {
-          const active = isFullscreen();
-          fullscreenButton.setAttribute('aria-pressed', String(active));
-          fullscreenButton.textContent = active ? '× Sluit volledig scherm' : '⛶ Volledig scherm';
-          document.body.classList.toggle('fullscreen-table-open', active);
-        }
-
-        async function enterFullscreen() {
-          try {
-            if (fullscreenShell.requestFullscreen) {
-              await fullscreenShell.requestFullscreen();
-            } else if (fullscreenShell.webkitRequestFullscreen) {
-              fullscreenShell.webkitRequestFullscreen();
-            } else {
-              fullscreenShell.classList.add('fullscreen-fallback');
-            }
-          } catch (error) {
-            fullscreenShell.classList.add('fullscreen-fallback');
+      function isValidBet(bet){
+        if(!bet||typeof bet!=='object')return false;
+        if(bet.type==='number')return Number.isInteger(bet.value)&&bet.value>=0&&bet.value<=36;
+        return bet.type==='color'&&(bet.value==='red'||bet.value==='black');
+      }
+      function sendToController(message){
+        if(!hostConnection||!hostConnection.open)return false;
+        try{hostConnection.send(message);return true;}catch(error){return false;}
+      }
+      function updateDisplayConnection(message,connected){
+        if(displayStatus){displayStatus.textContent=connected?'● Controller online':'● '+message;displayStatus.style.color=connected?'#9bceaa':'';}
+        const state=document.querySelector('.host-state');
+        if(state&&!spinning)state.textContent=connected?'● Verbonden':'● Wacht op controller';
+        if(displaySelectionStatus&&!connected)displaySelectionStatus.textContent='Wacht op de selectie van de controller.';
+      }
+      function getControllerUrl(){
+        const url=new URL(window.location.href);
+        url.searchParams.set('mode','controller');url.searchParams.set('room',hostRoomCode);url.hash='';
+        return url.toString();
+      }
+      async function copyText(value){
+        try{
+          if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
+          else{
+            const field=document.createElement('textarea');field.value=value;field.style.position='fixed';field.style.opacity='0';
+            document.body.appendChild(field);field.select();const copied=document.execCommand('copy');field.remove();
+            if(!copied)throw new Error('Copy not supported');
           }
+          showToast('Controllerlink gekopieerd.');
+        }catch(error){showToast('Kopiëren is niet beschikbaar. Gebruik de sessiecode handmatig.');}
+      }
+      function handleControllerMessage(message){
+        if(!message||typeof message!=='object')return;
+        if(message.type==='selection'){
+          if(spinning||!isValidBet(message.bet))return;
+          selectedBet={type:message.bet.type,value:message.bet.value};
+          if(displaySelectionStatus)displaySelectionStatus.textContent='Geselecteerd: '+betName(selectedBet);
+          sendToController({type:'selection-accepted',bet:selectedBet});
+        }else if(message.type==='controller-ready')updateDisplayConnection('Controller online',true);
+      }
+      function setupDisplayConnection(){
+        if(!displayStatus||!displayRoomCode)return;
+        if(!window.Peer){updateDisplayConnection('PeerJS niet geladen',false);displayRoomCode.textContent='OFFLINE';return;}
+        if(hostPeer){try{hostPeer.destroy();}catch(error){}hostPeer=null;}
+        if(hostConnection){try{hostConnection.close();}catch(error){}hostConnection=null;}
+        selectedBet=null;hostRoomCode=randomRoomCode();
+        displayRoomCode.textContent=hostRoomCode.slice(0,4)+' '+hostRoomCode.slice(4);
+        displaySelectionStatus.textContent='Wacht op de selectie van de controller.';
+        copyControllerLinkButton.disabled=true;
+        updateDisplayConnection('Verbinding starten...',false);
+        try{hostPeer=new window.Peer(hostPeerId(hostRoomCode),PEER_OPTIONS);}
+        catch(error){updateDisplayConnection('PeerJS kon niet starten',false);return;}
+        hostPeer.on('open',function(){copyControllerLinkButton.disabled=false;updateDisplayConnection('Sessie klaar · wacht op controller',false);});
+        hostPeer.on('connection',function(incoming){
+          if(hostConnection&&hostConnection!==incoming){incoming.close();return;}
+          hostConnection=incoming;
+          incoming.on('open',function(){updateDisplayConnection('Controller online',true);sendToController({type:'display-ready',roomCode:hostRoomCode});});
+          incoming.on('data',handleControllerMessage);
+          incoming.on('close',function(){
+            if(hostConnection===incoming){hostConnection=null;selectedBet=null;updateDisplayConnection('Controller verbroken',false);}
+          });
+          incoming.on('error',function(){
+            if(hostConnection===incoming){hostConnection=null;selectedBet=null;updateDisplayConnection('Verbindingsfout',false);}
+          });
+        });
+        hostPeer.on('disconnected',function(){
+          updateDisplayConnection('Signaling opnieuw verbinden...',false);
+          try{if(hostPeer&&!hostPeer.destroyed)hostPeer.reconnect();}catch(error){updateDisplayConnection('Verbinding verloren',false);}
+        });
+        hostPeer.on('error',function(error){
+          const message=error&&error.type==='unavailable-id'?'Code bezet · maak een nieuwe sessie':'PeerJS verbinding mislukt';
+          updateDisplayConnection(message,false);
+          if(error&&error.type==='unavailable-id')copyControllerLinkButton.disabled=true;
+        });
+      }
+      function setupControllerStatus(message,connected,error){
+        if(controllerConnectStatus)controllerConnectStatus.textContent=message;
+        if(controllerStatusText)controllerStatusText.textContent=connected?'Verbonden':(error?'Verbindingsfout':'Niet verbonden');
+        if(controllerStatusPill){
+          controllerStatusPill.classList.toggle('connected',Boolean(connected));
+          controllerStatusPill.classList.toggle('error',Boolean(error));
+        }
+      }
+      function setControllerBoardEnabled(enabled){
+        if(!controllerBoardPanel)return;
+        controllerBoardPanel.querySelectorAll('button[data-controller-number],button[data-controller-color]').forEach(button=>{
+          button.disabled=!enabled||controllerIsSpinning;
+        });
+      }
+      function sendControllerSelection(){
+        if(controllerConnection&&controllerConnection.open&&controllerSelectedBet)controllerConnection.send({type:'selection',bet:controllerSelectedBet});
+      }
+      function handleDisplayMessage(message){
+        if(!message||typeof message!=='object')return;
+        if(message.type==='display-ready'){
+          setupControllerStatus('Verbonden met de roulettetafel. Kies hieronder één vak.',true,false);
+        }else if(message.type==='selection-accepted'){
+          setupControllerStatus('Je selectie is doorgestuurd naar de roulettetafel.',true,false);
+        }else if(message.type==='spin-start'){
+          controllerIsSpinning=true;setControllerBoardEnabled(true);
+          controllerResult.classList.remove('won');controllerResultText.textContent='Het roulettewiel draait...';
+        }else if(message.type==='round-result'){
+          controllerIsSpinning=false;setControllerBoardEnabled(true);
+          controllerResult.classList.toggle('won',Boolean(message.won));
+          controllerResultText.textContent=message.won
+            ?'Gewonnen! Nummer '+message.number+' · '+message.prizeName+'. Haal je verpakte snoepprijs op!'
+            :'Nummer '+message.number+' · deze ronde geen prijs. Probeer het opnieuw!';
+          if(message.won)launchConfetti();
+        }
+      }
+      function selectControllerBet(bet){
+        if(!controllerConnection||!controllerConnection.open||controllerIsSpinning||!isValidBet(bet))return;
+        controllerSelectedBet={type:bet.type,value:bet.value};
+        controllerBoardPanel.querySelectorAll('button[data-controller-number],button[data-controller-color]').forEach(button=>{
+          const numberButton=button.hasAttribute('data-controller-number');
+          const selected=numberButton
+            ?controllerSelectedBet.type==='number'&&Number(button.dataset.controllerNumber)===controllerSelectedBet.value
+            :controllerSelectedBet.type==='color'&&button.dataset.controllerColor===controllerSelectedBet.value;
+          button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));
+        });
+        controllerSelectionLabel.textContent=betName(controllerSelectedBet);
+        controllerResult.classList.remove('won');
+        controllerResultText.textContent='Selectie doorgestuurd naar het rouletteapparaat.';
+        sendControllerSelection();
+      }
+      function buildControllerBoard(){
+        for(let number=1;number<=36;number+=1){
+          const button=document.createElement('button');
+          button.type='button';button.className='controller-number-btn '+(redNumbers.has(number)?'red':'black');
+          button.textContent=String(number);button.dataset.controllerNumber=String(number);
+          button.setAttribute('aria-label','Selecteer nummer '+number);
+          button.style.gridColumn=String(Math.ceil(number/3));
+          button.style.gridRow=String(number%3===0?1:(number%3===2?2:3));
+          controllerNumberGrid.appendChild(button);
+        }
+        controllerNumberGrid.addEventListener('click',function(event){
+          const button=event.target.closest('[data-controller-number]');
+          if(button)selectControllerBet({type:'number',value:Number(button.dataset.controllerNumber)});
+        });
+        controllerZero.addEventListener('click',function(){selectControllerBet({type:'number',value:0});});
+        controllerBoardPanel.querySelectorAll('[data-controller-color]').forEach(button=>{
+          button.addEventListener('click',function(){selectControllerBet({type:'color',value:button.dataset.controllerColor});});
+        });
+      }
+      function connectController(){
+        const code=normalizeRoomCode(controllerRoomInput.value);controllerRoomInput.value=code;
+        if(code.length!==8){setupControllerStatus('Vul de volledige sessiecode van 8 tekens in.',false,true);controllerRoomInput.focus();return;}
+        if(!window.Peer){setupControllerStatus('PeerJS kon niet laden. Controleer de internetverbinding.',false,true);return;}
+        if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
+        if(controllerConnection){try{controllerConnection.close();}catch(error){}controllerConnection=null;}
+        if(controllerPeer){try{controllerPeer.destroy();}catch(error){}controllerPeer=null;}
+        controllerSelectedBet=null;controllerIsSpinning=false;controllerBoardPanel.hidden=true;
+        controllerConnectButton.disabled=true;controllerConnectButton.textContent='Verbinden...';
+        setupControllerStatus('Verbinding maken met sessie '+code+'...',false,false);
+        try{controllerPeer=new window.Peer(undefined,PEER_OPTIONS);}
+        catch(error){
+          controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
+          setupControllerStatus('De verbinding kon niet worden gestart.',false,true);return;
+        }
+        controllerPeer.on('open',function(){
+          controllerConnection=controllerPeer.connect(hostPeerId(code),{reliable:true,metadata:{app:'sweet-spin',role:'controller'}});
+          controllerConnection.on('open',function(){
+            if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
+            controllerConnectButton.disabled=false;controllerConnectButton.textContent='Verbonden';
+            controllerBoardPanel.hidden=false;setupControllerStatus('Verbonden. Kies één van de 39 vakken.',true,false);
+            controllerConnection.send({type:'controller-ready'});sendControllerSelection();
+          });
+          controllerConnection.on('data',handleDisplayMessage);
+          controllerConnection.on('close',function(){
+            if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
+            controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw verbinden';
+            controllerBoardPanel.hidden=true;controllerIsSpinning=false;
+            setupControllerStatus('Verbinding verbroken. Controleer het rouletteapparaat en verbind opnieuw.',false,true);
+          });
+          controllerConnection.on('error',function(){
+            controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
+            setupControllerStatus('De verbinding is mislukt. Controleer de sessiecode.',false,true);
+          });
+          controllerConnectTimeout=window.setTimeout(function(){
+            if(!controllerConnection||!controllerConnection.open){
+              controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
+              setupControllerStatus('Geen roulettetafel gevonden. Controleer de code.',false,true);
+              if(controllerConnection)controllerConnection.close();
+            }
+          },15000);
+        });
+        controllerPeer.on('error',function(error){
+          if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
+          controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
+          const message=error&&error.type==='peer-unavailable'
+            ?'Geen roulettetafel gevonden. Controleer de code.'
+            :'Verbindingsfout. Controleer je internetverbinding en probeer opnieuw.';
+          setupControllerStatus(message,false,true);
+        });
+      }
+      function setupControllerPage(){
+        document.body.classList.add('controller-mode');buildControllerBoard();
+        controllerConnectButton.addEventListener('click',connectController);
+        controllerRoomInput.addEventListener('keydown',event=>{if(event.key==='Enter')connectController();});
+        const room=normalizeRoomCode(new URLSearchParams(window.location.search).get('room'));
+        if(room){controllerRoomInput.value=room;window.setTimeout(connectController,180);}
+      }
+      function buildWheel(){
+        const step=360/wheelNumbers.length,colors=[];
+        wheelNumbers.forEach(function(number,index){
+          const start=index*step,end=(index+1)*step;
+          const color=number===0?'#267b52':(redNumbers.has(number)?'#a94444':'#202a23');
+          colors.push('#d4b77d '+start+'deg '+(start+.16)+'deg');
+          colors.push(color+' '+(start+.16)+'deg '+(end-.16)+'deg');
+          colors.push('#d4b77d '+(end-.16)+'deg '+end+'deg');
+          const label=document.createElement('span');label.className='pocket-label';label.textContent=String(number);
+          label.setAttribute('aria-hidden','true');label.dataset.angle=String(index*step);pocketLabels.appendChild(label);
+        });
+        wheel.style.background='conic-gradient(from '+(-step/2)+'deg, '+colors.join(', ')+')';positionLabels();
+      }
+      function positionLabels(){
+        const size=wheel.clientWidth;if(!size)return;
+        const radius=size*.365;
+        pocketLabels.querySelectorAll('.pocket-label').forEach(label=>{
+          const angle=Number(label.dataset.angle);
+          label.style.transform='translate(-50%,-50%) rotate('+angle+'deg) translateY(-'+radius+'px) rotate('+(-angle)+'deg)';
+        });
+        ball.style.transform='rotate('+ballRotation+'deg) translateY(-'+(size*.425)+'px)';
+      }
+      function setupTableFullscreen(){
+        if(!fullscreenShell||!fullscreenButton)return;
+        function isFullscreen(){return document.fullscreenElement===fullscreenShell||document.webkitFullscreenElement===fullscreenShell||fullscreenShell.classList.contains('fullscreen-fallback');}
+        function updateFullscreenButton(){
+          const active=isFullscreen();fullscreenButton.setAttribute('aria-pressed',String(active));
+          fullscreenButton.textContent=active?'× Sluit volledig scherm':'⛶ Volledig scherm';
+          document.body.classList.toggle('fullscreen-table-open',active);
+        }
+        async function enterFullscreen(){
+          try{
+            if(fullscreenShell.requestFullscreen)await fullscreenShell.requestFullscreen();
+            else if(fullscreenShell.webkitRequestFullscreen)fullscreenShell.webkitRequestFullscreen();
+            else fullscreenShell.classList.add('fullscreen-fallback');
+          }catch(error){fullscreenShell.classList.add('fullscreen-fallback');}
           updateFullscreenButton();
         }
-
-        async function exitFullscreen() {
+        async function exitFullscreen(){
           fullscreenShell.classList.remove('fullscreen-fallback');
-          try {
-            if (document.fullscreenElement && document.exitFullscreen) {
-              await document.exitFullscreen();
-            } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-              document.webkitExitFullscreen();
-            }
-          } catch (error) {
-            // The fallback overlay is closed even if the browser rejects exit.
-          }
+          try{
+            if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen();
+            else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();
+          }catch(error){}
           updateFullscreenButton();
         }
-
-        fullscreenButton.addEventListener('click', function () {
-          if (isFullscreen()) exitFullscreen();
-          else enterFullscreen();
-        });
-
-        document.addEventListener('fullscreenchange', updateFullscreenButton);
-        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
-        document.addEventListener('keydown', function (event) {
-          if (event.key === 'Escape' && fullscreenShell.classList.contains('fullscreen-fallback')) {
-            exitFullscreen();
-          }
-        });
+        fullscreenButton.addEventListener('click',()=>{if(isFullscreen())exitFullscreen();else enterFullscreen();});
+        document.addEventListener('fullscreenchange',updateFullscreenButton);
+        document.addEventListener('webkitfullscreenchange',updateFullscreenButton);
+        document.addEventListener('keydown',event=>{if(event.key==='Escape'&&fullscreenShell.classList.contains('fullscreen-fallback'))exitFullscreen();});
       }
-
-      function getBetName() {
-        if (selectedBet.type === 'number') return 'Nummer ' + selectedBet.value;
-        return selectedBet.value === 'red' ? 'Rood' : 'Zwart';
+      function getBetName(){return betName(selectedBet);}
+      function showToast(message){
+        if(!toast)return;toast.textContent=message;toast.classList.add('show');
+        window.clearTimeout(toastTimeout);toastTimeout=window.setTimeout(()=>toast.classList.remove('show'),2600);
       }
-
-      function showToast(message) {
-        toast.textContent = message;
-        toast.classList.add('show');
-        window.clearTimeout(toastTimeout);
-        toastTimeout = window.setTimeout(function () {
-          toast.classList.remove('show');
-        }, 2600);
+      function renderResult(number,playerName,amount,won,prize){
+        const resultNumber=document.getElementById('result-number');
+        resultNumber.className='result-number '+colorOf(number);resultNumber.textContent=String(number);
+        document.getElementById('result-status').textContent=won?'Gewonnen':'Deze ronde niet';
+        document.getElementById('result-title').textContent=won?'Lekker gedaan, '+playerName+'!':'Helaas, geen prijs';
+        const bidSummary=amount===null?'geen bod opgegeven':formatNumber(amount)+' credits';
+        document.getElementById('result-description').textContent=won?prize.name+' · '+bidSummary:'Bod: '+bidSummary+' · volgende ronde nieuwe kans.';
+        document.querySelector('.host-state').textContent=hostConnection&&hostConnection.open?'● Verbonden':'● Ronde klaar';
+        const prizeName=document.querySelector('.prize-name'),prizeDescription=document.querySelector('.prize-description');
+        if(won){prizeName.textContent=prize.name;prizeDescription.textContent=prize.detail;launchConfetti();}
+        else{prizeName.textContent='Alleen zoete verrassingen';prizeDescription.textContent='Een prijs wordt alleen bij winst toegekend.';}
       }
-
-      function renderResult(number, playerName, amount, won, prize) {
-        const color = colorOf(number);
-        const resultNumber = document.getElementById('result-number');
-        resultNumber.className = 'result-number ' + color;
-        resultNumber.textContent = String(number);
-        document.getElementById('result-status').textContent = won ? 'Gewonnen' : 'Deze ronde niet';
-        document.getElementById('result-title').textContent = won ? 'Lekker gedaan, ' + playerName + '!' : 'Helaas, geen prijs';
-        const bidSummary = amount === null ? 'geen bod opgegeven' : formatNumber(amount) + ' credits';
-        document.getElementById('result-description').textContent = won
-          ? prize.name + ' · ' + bidSummary
-          : 'Bod: ' + bidSummary + ' · volgende ronde nieuwe kans.';
-        document.querySelector('.host-state').textContent = '● Ronde klaar';
-
-        const prizeName = document.querySelector('.prize-name');
-        const prizeDescription = document.querySelector('.prize-description');
-        if (won) {
-          prizeName.textContent = prize.name;
-          prizeDescription.textContent = prize.detail;
-          launchConfetti();
-        } else {
-          prizeName.textContent = 'Alleen zoete verrassingen';
-          prizeDescription.textContent = 'Een prijs wordt alleen bij winst toegekend.';
+      function addHistory(number,playerName,betNameValue,won,prize,amount){
+        const empty=historyList.querySelector('.history-empty');if(empty)empty.remove();
+        const item=document.createElement('li');item.className='history-item';
+        const ballBadge=document.createElement('span');ballBadge.className='history-ball '+colorOf(number);ballBadge.textContent=String(number);
+        const main=document.createElement('span');main.className='history-main';
+        const name=document.createElement('strong');name.textContent=playerName+' · '+betNameValue;
+        const detail=document.createElement('span'),bidSummary=amount===null?'geen bod opgegeven':formatNumber(amount)+' credits';
+        detail.textContent=bidSummary+(won?' · '+prize.name:' · geen prijs');main.appendChild(name);main.appendChild(detail);
+        const outcome=document.createElement('span');outcome.className='history-outcome'+(won?'':' miss');outcome.textContent=won?'SNOEP':'MIS';
+        item.appendChild(ballBadge);item.appendChild(main);item.appendChild(outcome);historyList.prepend(item);
+        while(historyList.children.length>5)historyList.removeChild(historyList.lastElementChild);
+      }
+      function launchConfetti(){
+        const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reducedMotion)return;
+        const fragments=['#e5c782','#8fc7a2','#b95a58','#f2e7c8','#85a7a0'];
+        for(let i=0;i<34;i+=1){
+          const piece=document.createElement('span');piece.className='confetti';piece.style.left=(Math.random()*100)+'vw';
+          piece.style.background=fragments[randomIndex(fragments.length)];piece.style.setProperty('--drift',((Math.random()-.5)*230)+'px');
+          piece.style.animationDelay=(Math.random()*.45)+'s';document.body.appendChild(piece);
+          window.setTimeout(()=>piece.remove(),2400);
         }
       }
-
-      function addHistory(number, playerName, betName, won, prize, amount) {
-        const empty = historyList.querySelector('.history-empty');
-        if (empty) empty.remove();
-
-        const item = document.createElement('li');
-        item.className = 'history-item';
-        const ballBadge = document.createElement('span');
-        ballBadge.className = 'history-ball ' + colorOf(number);
-        ballBadge.textContent = String(number);
-
-        const main = document.createElement('span');
-        main.className = 'history-main';
-        const name = document.createElement('strong');
-        name.textContent = playerName + ' · ' + betName;
-        const detail = document.createElement('span');
-        const bidSummary = amount === null ? 'geen bod opgegeven' : formatNumber(amount) + ' credits';
-        detail.textContent = bidSummary + (won ? ' · ' + prize.name : ' · geen prijs');
-        main.appendChild(name);
-        main.appendChild(detail);
-
-        const outcome = document.createElement('span');
-        outcome.className = 'history-outcome' + (won ? '' : ' miss');
-        outcome.textContent = won ? 'SNOEP' : 'MIS';
-        item.appendChild(ballBadge);
-        item.appendChild(main);
-        item.appendChild(outcome);
-        historyList.prepend(item);
-        while (historyList.children.length > 5) historyList.removeChild(historyList.lastElementChild);
+      function finishSpin(number,playerName,amount,betNameValue,won,prize){
+        rounds+=1;if(won)wins+=1;roundCount.textContent=String(rounds).padStart(2,'0');
+        renderResult(number,playerName,amount,won,prize);addHistory(number,playerName,betNameValue,won,prize,amount);
+        sendToController({type:'round-result',number:number,color:colorOf(number),won:won,prizeName:prize?prize.name:null,betName:betNameValue});
+        spinButton.disabled=false;wheelSpinButton.disabled=false;wheelSpinButton.classList.remove('is-spinning');
+        wheelSpinIcon.textContent='↻';spinLabel.textContent='Start de draai';spinning=false;
+        if(won)showToast(playerName+' wint '+prize.name.toLowerCase()+'!');
+        else showToast('Nummer '+number+' — deze ronde geen snoepprijs.');
       }
-
-      function launchConfetti() {
-        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reducedMotion) return;
-        const fragments = ['#e5c782', '#8fc7a2', '#b95a58', '#f2e7c8', '#85a7a0'];
-        for (let i = 0; i < 34; i += 1) {
-          const piece = document.createElement('span');
-          piece.className = 'confetti';
-          piece.style.left = (Math.random() * 100) + 'vw';
-          piece.style.background = fragments[randomIndex(fragments.length)];
-          piece.style.setProperty('--drift', ((Math.random() - 0.5) * 230) + 'px');
-          piece.style.animationDelay = (Math.random() * .45) + 's';
-          document.body.appendChild(piece);
-          window.setTimeout(function () { piece.remove(); }, 2400);
+      function startSpin(){
+        if(spinning)return;
+        if(!hostConnection||!hostConnection.open){showToast('Verbind eerst het tweede apparaat met de controllerlink.');return;}
+        if(!selectedBet){showToast('Wacht tot de controller een nummer of kleur kiest.');return;}
+        const playerName=playerInput.value.trim()||'Speler';
+        const bidValue=bidInput.value.trim(),amount=bidValue===''?null:Number(bidValue);
+        if(amount!==null&&(!Number.isSafeInteger(amount)||amount<1||amount>100000)){
+          bidInput.focus();showToast('Laat het bod leeg of vul een bedrag tussen 1 en 100.000 credits in.');return;
         }
+        spinning=true;spinButton.disabled=true;wheelSpinButton.disabled=true;wheelSpinButton.classList.add('is-spinning');
+        spinLabel.textContent='Het wiel draait...';document.querySelector('.host-state').textContent='● In beweging';
+        sendToController({type:'spin-start'});
+        const winningNumber=wheelNumbers[randomIndex(wheelNumbers.length)],winningColor=colorOf(winningNumber),betNameValue=getBetName();
+        const won=selectedBet.type==='number'?winningNumber===selectedBet.value:winningColor===selectedBet.value;
+        const prize=won?prizes[randomIndex(prizes.length)]:null;
+        const step=360/wheelNumbers.length,index=wheelNumbers.indexOf(winningNumber),centerAngle=index*step;
+        const wantedAngle=((360-centerAngle)%360+360)%360,currentAngle=((wheelRotation%360)+360)%360;
+        const adjustment=((wantedAngle-currentAngle)+360)%360;
+        wheelRotation+=360*7+adjustment;ballRotation-=360*8;
+        wheel.style.transform='rotate('+wheelRotation+'deg)';
+        ball.style.transform='rotate('+ballRotation+'deg) translateY(-'+(wheel.clientWidth*.425)+'px)';
+        const duration=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?80:5400;
+        window.setTimeout(()=>finishSpin(winningNumber,playerName,amount,betNameValue,won,prize),duration);
       }
-
-      function finishSpin(number, playerName, amount, betName, won, prize) {
-        rounds += 1;
-        if (won) wins += 1;
-        roundCount.textContent = String(rounds).padStart(2, '0');
-        renderResult(number, playerName, amount, won, prize);
-        addHistory(number, playerName, betName, won, prize, amount);
-        spinButton.disabled = false;
-        wheelSpinButton.disabled = false;
-        wheelSpinButton.classList.remove('is-spinning');
-        wheelSpinIcon.textContent = '↻';
-        spinLabel.textContent = 'Start de draai';
-        spinning = false;
-        if (won) {
-          showToast(playerName + ' wint ' + prize.name.toLowerCase() + '!');
-        } else {
-          showToast('Nummer ' + number + ' — deze ronde geen snoepprijs.');
-        }
+      function setupDisplayPage(){
+        buildWheel();positionLabels();window.addEventListener('resize',positionLabels);setupTableFullscreen();
+        copyControllerLinkButton.addEventListener('click',()=>{if(hostRoomCode)copyText(getControllerUrl());});
+        newSessionButton.addEventListener('click',setupDisplayConnection);
+        spinButton.addEventListener('click',startSpin);wheelSpinButton.addEventListener('click',startSpin);
+        bidInput.addEventListener('keydown',event=>{if(event.key==='Enter')startSpin();});
+        setupDisplayConnection();
       }
-
-      function startSpin() {
-        if (spinning) return;
-
-        const playerName = playerInput.value.trim() || 'Speler';
-        const bidValue = bidInput.value.trim();
-        const amount = bidValue === '' ? null : Number(bidValue);
-        if (amount !== null && (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000)) {
-          bidInput.focus();
-          showToast('Laat het bod leeg of vul een bedrag tussen 1 en 100.000 credits in.');
-          return;
-        }
-
-        spinning = true;
-        spinButton.disabled = true;
-        wheelSpinButton.disabled = true;
-        wheelSpinButton.classList.add('is-spinning');
-        spinLabel.textContent = 'Het wiel draait...';
-        document.querySelector('.host-state').textContent = '● In beweging';
-        const winningNumber = wheelNumbers[randomIndex(wheelNumbers.length)];
-        const winningColor = colorOf(winningNumber);
-        const betName = getBetName();
-        const won = selectedBet.type === 'number'
-          ? winningNumber === selectedBet.value
-          : winningColor === selectedBet.value;
-        const prize = won ? prizes[randomIndex(prizes.length)] : null;
-
-        const step = 360 / wheelNumbers.length;
-        const index = wheelNumbers.indexOf(winningNumber);
-        const centerAngle = index * step;
-        const wantedAngle = ((360 - centerAngle) % 360 + 360) % 360;
-        const currentAngle = ((wheelRotation % 360) + 360) % 360;
-        const adjustment = ((wantedAngle - currentAngle) + 360) % 360;
-        wheelRotation += 360 * 7 + adjustment;
-        ballRotation -= 360 * 8;
-
-        wheel.style.transform = 'rotate(' + wheelRotation + 'deg)';
-        ball.style.transform = 'rotate(' + ballRotation + 'deg) translateY(-' + (wheel.clientWidth * 0.425) + 'px)';
-
-        const duration = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 80 : 5400;
-        window.setTimeout(function () {
-          finishSpin(winningNumber, playerName, amount, betName, won, prize);
-        }, duration);
-      }
-
-      spinButton.addEventListener('click', startSpin);
-      wheelSpinButton.addEventListener('click', startSpin);
-      bidInput.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') startSpin();
-      });
-
-      buildWheel();
-      positionLabels();
-      window.addEventListener('resize', positionLabels);
-      setupTableFullscreen();
+      if(isControllerMode)setupControllerPage();
+      else setupDisplayPage();
     }());
   </script>
 </body>
