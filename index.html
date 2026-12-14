@@ -1292,6 +1292,45 @@
       .controller-code-row input{font-size:13px}
     }
 
+
+    .controller-number-layout { display: block; }
+    .controller-number-grid {
+      display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-template-rows: none;
+      grid-auto-rows: clamp(42px,5vw,62px); grid-auto-flow: row; gap: 7px;
+    }
+    .controller-number-btn { width: 100%; min-width: 0; aspect-ratio: 1.45; font-size: clamp(13px,1.5vw,18px); }
+    .controller-number-btn.green { background: linear-gradient(145deg,#278456,#155239); }
+    .controller-wheel-order-note {
+      margin: 0 0 10px; color: var(--muted); font-family: 'DM Mono',monospace; font-size: 8px; letter-spacing: .12em;
+    }
+    .controller-header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+    .sound-toggle {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 10px;
+      border: 1px solid rgba(216,185,120,.25); border-radius: 7px; color: var(--gold-light);
+      background: rgba(216,185,120,.06); cursor: pointer; font-size: 9px; font-weight: 700;
+      transition: background .2s ease,border-color .2s ease;
+    }
+    .sound-toggle[aria-pressed="true"] { border-color: rgba(112,201,148,.4); color: #a9d9b7; background: rgba(112,201,148,.08); }
+    .sound-toggle:hover { background: rgba(216,185,120,.13); }
+    .controller-fullscreen-fallback {
+      position: fixed !important; inset: 0 !important; z-index: 3000 !important;
+      width: 100vw !important; height: 100vh !important; height: 100dvh !important;
+      overflow: auto !important; background: var(--bg) !important;
+    }
+    .controller-fullscreen-fallback .controller-main { padding-top: 20px; }
+    @media (max-width: 720px) {
+      .controller-number-grid { grid-template-columns: repeat(5,minmax(0,1fr)); grid-auto-rows: clamp(38px,9vw,52px); gap: 5px; }
+      .controller-number-btn { aspect-ratio: 1.25; font-size: 12px; }
+    }
+    @media (max-width: 520px) {
+      .controller-header { align-items: flex-start; }
+      .controller-header-actions { gap: 5px; }
+      .controller-header-actions .sound-toggle,.controller-header-actions .fullscreen-toggle { min-height: 29px; padding: 5px 7px; font-size: 8px; }
+      .controller-status-pill { flex-basis: 100%; justify-content: center; }
+      .controller-number-grid { grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: 42px; gap: 4px; }
+      .controller-number-btn { aspect-ratio: auto; font-size: 11px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1333,6 +1372,7 @@
           <div class="table-toolbar">
             <span class="table-toolbar-label">EUROPESE ROULETTE · 0–36</span>
             <div class="toolbar-actions">
+              <button class="sound-toggle" id="display-sound-toggle" type="button" aria-pressed="false">♫ Geluid inschakelen</button>
               <button class="fullscreen-toggle" id="fullscreen-toggle" type="button" aria-pressed="false">⛶ Volledig scherm</button>
             </div>
           </div>
@@ -1481,7 +1521,11 @@
   <div class="controller-app" id="controller-app">
     <header class="controller-header">
       <div class="brand"><div class="brand-mark" aria-hidden="true">S</div><div><div class="brand-name">SWEET SPIN</div><div class="brand-sub">Remote roulette controller</div></div></div>
-      <div class="controller-status-pill" id="controller-status-pill"><span class="live-dot"></span><span id="controller-status-text">Niet verbonden</span></div>
+      <div class="controller-header-actions">
+        <button class="sound-toggle" id="controller-sound-toggle" type="button" aria-pressed="false">♫ Geluid inschakelen</button>
+        <button class="fullscreen-toggle" id="controller-fullscreen-toggle" type="button" aria-pressed="false">⛶ Volledig scherm</button>
+        <div class="controller-status-pill" id="controller-status-pill"><span class="live-dot"></span><span id="controller-status-text">Niet verbonden</span></div>
+      </div>
     </header>
     <main class="controller-main">
       <section class="controller-intro"><p class="eyebrow">Second screen experience</p><h1>Jij kiest. Het wiel draait.</h1><p>Selecteer één van de 39 vakken. Je keuze verschijnt direct op het rouletteapparaat.</p></section>
@@ -1491,7 +1535,8 @@
       </section>
       <section class="controller-board-card" id="controller-board-panel" hidden>
         <div class="controller-board-heading"><div><p class="eyebrow">Your selection</p><h2>Kies één vak</h2><p>37 nummers en 2 kleurvakken. Selecteer precies één optie.</p></div><div class="controller-selection"><span>JOUW KEUZE</span><strong id="controller-selection-label">Nog niets gekozen</strong></div></div>
-        <div class="controller-number-layout"><button class="controller-number-btn controller-zero" id="controller-zero" type="button" data-controller-number="0" aria-label="Selecteer nul">0</button><div class="controller-number-grid" id="controller-number-grid"></div></div>
+        <div class="controller-wheel-order-note">DEZELFDE VOLGORDE ALS OP HET ROULETTEWIEL · START BIJ 0</div>
+        <div class="controller-number-layout"><div class="controller-number-grid" id="controller-number-grid"></div></div>
         <div class="controller-color-bets"><button class="controller-color-btn red" type="button" data-controller-color="red">ROOD</button><button class="controller-color-btn black" type="button" data-controller-color="black">ZWART</button></div>
         <div class="controller-result" id="controller-result" aria-live="polite"><span class="controller-result-dot"></span><span id="controller-result-text">Je selectie wordt doorgestuurd naar het rouletteapparaat.</span></div>
       </section>
@@ -1532,6 +1577,9 @@
       const toast=document.getElementById('toast');
       const fullscreenShell=document.getElementById('table-fullscreen-shell');
       const fullscreenButton=document.getElementById('fullscreen-toggle');
+      const displaySoundButton=document.getElementById('display-sound-toggle');
+      const controllerSoundButton=document.getElementById('controller-sound-toggle');
+      const controllerFullscreenButton=document.getElementById('controller-fullscreen-toggle');
 
       const displayStatus=document.getElementById('display-connection-status');
       const displayRoomCode=document.getElementById('display-room-code');
@@ -1546,7 +1594,6 @@
       const controllerStatusText=document.getElementById('controller-status-text');
       const controllerBoardPanel=document.getElementById('controller-board-panel');
       const controllerNumberGrid=document.getElementById('controller-number-grid');
-      const controllerZero=document.getElementById('controller-zero');
       const controllerSelectionLabel=document.getElementById('controller-selection-label');
       const controllerResult=document.getElementById('controller-result');
       const controllerResultText=document.getElementById('controller-result-text');
@@ -1554,6 +1601,7 @@
       let selectedBet=null,wheelRotation=0,ballRotation=0,spinning=false,rounds=0,wins=0,toastTimeout=null;
       let hostPeer=null,hostConnection=null,hostRoomCode='';
       let controllerPeer=null,controllerConnection=null,controllerSelectedBet=null,controllerIsSpinning=false,controllerConnectTimeout=null;
+      let audioContext=null,audioUnlocked=false,soundMuted=false;
       const isControllerMode=new URLSearchParams(window.location.search).get('mode')==='controller';
 
       function colorOf(number){if(number===0)return 'green';return redNumbers.has(number)?'red':'black';}
@@ -1574,6 +1622,61 @@
       }
       function hostPeerId(code){return 'sweetspin-'+code;}
       function normalizeRoomCode(value){return String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);}
+
+      function updateSoundButtons(){
+        const label=!audioUnlocked?'♫ Geluid inschakelen':(soundMuted?'♫ Geluid uit':'♫ Geluid aan');
+        [displaySoundButton,controllerSoundButton].forEach(function(button){
+          if(!button)return;
+          button.textContent=label;
+          button.setAttribute('aria-pressed',String(audioUnlocked&&!soundMuted));
+        });
+      }
+      async function unlockAudio(){
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+        if(!AudioContextClass){updateSoundButtons();return false;}
+        try{
+          if(!audioContext)audioContext=new AudioContextClass();
+          if(audioContext.state==='suspended')await audioContext.resume();
+          audioUnlocked=audioContext.state==='running';
+          updateSoundButtons();
+          return audioUnlocked;
+        }catch(error){audioUnlocked=false;updateSoundButtons();return false;}
+      }
+      function setupSoundToggle(button){
+        if(!button)return;
+        button.addEventListener('click',async function(){
+          if(audioUnlocked&&!soundMuted){soundMuted=true;updateSoundButtons();return;}
+          soundMuted=false;
+          const enabled=await unlockAudio();
+          if(!enabled)showToast('Geluid wordt niet ondersteund door deze browser.');
+        });
+      }
+      function playTone(frequency,startTime,duration,waveform,volume,endFrequency){
+        if(!audioContext||audioContext.state!=='running')return;
+        const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
+        oscillator.type=waveform||'sine';
+        oscillator.frequency.setValueAtTime(frequency,startTime);
+        if(endFrequency)oscillator.frequency.exponentialRampToValueAtTime(endFrequency,startTime+duration);
+        gain.gain.setValueAtTime(.0001,startTime);
+        gain.gain.exponentialRampToValueAtTime(volume||.07,startTime+.025);
+        gain.gain.exponentialRampToValueAtTime(.0001,startTime+duration);
+        oscillator.connect(gain);gain.connect(audioContext.destination);
+        oscillator.start(startTime);oscillator.stop(startTime+duration+.035);
+      }
+      function playResultSound(won){
+        if(!audioUnlocked||soundMuted||!audioContext||audioContext.state!=='running')return;
+        const start=audioContext.currentTime+.04;
+        if(won){
+          [523.25,659.25,783.99,1046.5].forEach(function(frequency,index){playTone(frequency,start+index*.14,.28,'sine',.075);});
+          playTone(1318.5,start+.48,.42,'triangle',.035);
+          playTone(1568,start+.58,.34,'sine',.025);
+        }else{
+          playTone(392,start,.24,'triangle',.065,330);
+          playTone(311.13,start+.2,.3,'triangle',.06,246.94);
+          playTone(220,start+.47,.48,'sine',.055,164.81);
+        }
+      }
+
       function betName(bet){
         if(!bet)return 'Geen selectie';
         if(bet.type==='number')return 'Nummer '+bet.value;
@@ -1686,11 +1789,13 @@
           controllerResultText.textContent=message.won
             ?'Gewonnen! Nummer '+message.number+' · '+message.prizeName+'. Haal je verpakte snoepprijs op!'
             :'Nummer '+message.number+' · deze ronde geen prijs. Probeer het opnieuw!';
+          playResultSound(Boolean(message.won));
           if(message.won)launchConfetti();
         }
       }
       function selectControllerBet(bet){
         if(!controllerConnection||!controllerConnection.open||controllerIsSpinning||!isValidBet(bet))return;
+        unlockAudio();
         controllerSelectedBet={type:bet.type,value:bet.value};
         controllerBoardPanel.querySelectorAll('button[data-controller-number],button[data-controller-color]').forEach(button=>{
           const numberButton=button.hasAttribute('data-controller-number');
@@ -1705,25 +1810,24 @@
         sendControllerSelection();
       }
       function buildControllerBoard(){
-        for(let number=1;number<=36;number+=1){
+        wheelNumbers.forEach(function(number){
+          const color=number===0?'green':(redNumbers.has(number)?'red':'black');
           const button=document.createElement('button');
-          button.type='button';button.className='controller-number-btn '+(redNumbers.has(number)?'red':'black');
+          button.type='button';button.className='controller-number-btn '+color;
           button.textContent=String(number);button.dataset.controllerNumber=String(number);
-          button.setAttribute('aria-label','Selecteer nummer '+number);
-          button.style.gridColumn=String(Math.ceil(number/3));
-          button.style.gridRow=String(number%3===0?1:(number%3===2?2:3));
+          button.setAttribute('aria-label','Selecteer nummer '+number);button.title='Nummer '+number;
           controllerNumberGrid.appendChild(button);
-        }
+        });
         controllerNumberGrid.addEventListener('click',function(event){
           const button=event.target.closest('[data-controller-number]');
           if(button)selectControllerBet({type:'number',value:Number(button.dataset.controllerNumber)});
         });
-        controllerZero.addEventListener('click',function(){selectControllerBet({type:'number',value:0});});
         controllerBoardPanel.querySelectorAll('[data-controller-color]').forEach(button=>{
           button.addEventListener('click',function(){selectControllerBet({type:'color',value:button.dataset.controllerColor});});
         });
       }
       function connectController(){
+        unlockAudio();
         const code=normalizeRoomCode(controllerRoomInput.value);controllerRoomInput.value=code;
         if(code.length!==8){setupControllerStatus('Vul de volledige sessiecode van 8 tekens in.',false,true);controllerRoomInput.focus();return;}
         if(!window.Peer){setupControllerStatus('PeerJS kon niet laden. Controleer de internetverbinding.',false,true);return;}
@@ -1776,6 +1880,7 @@
       }
       function setupControllerPage(){
         document.body.classList.add('controller-mode');buildControllerBoard();
+        setupControllerFullscreen();setupSoundToggle(controllerSoundButton);updateSoundButtons();
         controllerConnectButton.addEventListener('click',connectController);
         controllerRoomInput.addEventListener('keydown',event=>{if(event.key==='Enter')connectController();});
         const room=normalizeRoomCode(new URLSearchParams(window.location.search).get('room'));
@@ -1803,7 +1908,45 @@
         });
         ball.style.transform='rotate('+ballRotation+'deg) translateY(-'+(size*.425)+'px)';
       }
-      function setupTableFullscreen(){
+
+      function setupControllerFullscreen(){
+        if(!controllerFullscreenButton)return;
+        const target=document.documentElement;
+        function active(){
+          return document.fullscreenElement===target||document.webkitFullscreenElement===target||
+            document.body.classList.contains('controller-fullscreen-fallback');
+        }
+        function update(){
+          controllerFullscreenButton.setAttribute('aria-pressed',String(active()));
+          controllerFullscreenButton.textContent=active()?'× Sluit fullscreen':'⛶ Volledig scherm';
+        }
+        async function toggle(){
+          if(active()){
+            document.body.classList.remove('controller-fullscreen-fallback');
+            try{
+              if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen();
+              else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();
+            }catch(error){}
+          }else{
+            try{
+              if(target.requestFullscreen)await target.requestFullscreen();
+              else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();
+              else document.body.classList.add('controller-fullscreen-fallback');
+            }catch(error){document.body.classList.add('controller-fullscreen-fallback');}
+          }
+          update();
+        }
+        controllerFullscreenButton.addEventListener('click',toggle);
+        document.addEventListener('fullscreenchange',update);
+        document.addEventListener('webkitfullscreenchange',update);
+        document.addEventListener('keydown',function(event){
+          if(event.key==='Escape'&&document.body.classList.contains('controller-fullscreen-fallback')){
+            document.body.classList.remove('controller-fullscreen-fallback');update();
+          }
+        });
+      }
+
+      function setupTableFullscreen() {
         if(!fullscreenShell||!fullscreenButton)return;
         function isFullscreen(){return document.fullscreenElement===fullscreenShell||document.webkitFullscreenElement===fullscreenShell||fullscreenShell.classList.contains('fullscreen-fallback');}
         function updateFullscreenButton(){
@@ -1846,6 +1989,7 @@
         document.getElementById('result-description').textContent=won?prize.name+' · '+bidSummary:'Bod: '+bidSummary+' · volgende ronde nieuwe kans.';
         document.querySelector('.host-state').textContent=hostConnection&&hostConnection.open?'● Verbonden':'● Ronde klaar';
         const prizeName=document.querySelector('.prize-name'),prizeDescription=document.querySelector('.prize-description');
+        playResultSound(Boolean(won));
         if(won){prizeName.textContent=prize.name;prizeDescription.textContent=prize.detail;launchConfetti();}
         else{prizeName.textContent='Alleen zoete verrassingen';prizeDescription.textContent='Een prijs wordt alleen bij winst toegekend.';}
       }
@@ -1881,6 +2025,7 @@
         else showToast('Nummer '+number+' — deze ronde geen snoepprijs.');
       }
       function startSpin(){
+        unlockAudio();
         if(spinning)return;
         if(!hostConnection||!hostConnection.open){showToast('Verbind eerst het tweede apparaat met de controllerlink.');return;}
         if(!selectedBet){showToast('Wacht tot de controller een nummer of kleur kiest.');return;}
@@ -1906,6 +2051,7 @@
       }
       function setupDisplayPage(){
         buildWheel();positionLabels();window.addEventListener('resize',positionLabels);setupTableFullscreen();
+        setupSoundToggle(displaySoundButton);updateSoundButtons();
         copyControllerLinkButton.addEventListener('click',()=>{if(hostRoomCode)copyText(getControllerUrl());});
         newSessionButton.addEventListener('click',setupDisplayConnection);
         spinButton.addEventListener('click',startSpin);wheelSpinButton.addEventListener('click',startSpin);
