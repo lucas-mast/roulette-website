@@ -1847,15 +1847,18 @@
         if(controllerPeer){try{controllerPeer.destroy();}catch(error){}controllerPeer=null;}
         controllerSelectedBet=null;controllerIsSpinning=false;controllerBoardPanel.hidden=true;
         controllerConnectButton.disabled=true;controllerConnectButton.textContent='Verbinden...';
-        setupControllerStatus('Verbinding maken met sessie '+code+'...',false,false);
+        setupControllerStatus('Verbinden met PeerJS-signalingserver...',false,false);
+        let connectionOpened=false;
         try{controllerPeer=new window.Peer(PEER_OPTIONS);}
         catch(error){
           controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
-          setupControllerStatus('De verbinding kon niet worden gestart.',false,true);return;
+          setupControllerStatus('PeerJS kon niet starten: '+(error&&error.message?error.message:'onbekende fout'),false,true);return;
         }
         controllerPeer.on('open',function(){
+          setupControllerStatus('Signalingserver bereikbaar. Roulettetafel zoeken...',false,false);
           controllerConnection=controllerPeer.connect(code,{reliable:true,metadata:{app:'sweet-spin',role:'controller'}});
           controllerConnection.on('open',function(){
+            connectionOpened=true;
             if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
             controllerConnectButton.disabled=true;controllerConnectButton.textContent='Verbonden';
             controllerBoardPanel.hidden=false;setupControllerStatus('Verbonden. Kies één van de 39 vakken.',true,false);
@@ -1866,24 +1869,33 @@
             if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
             controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw verbinden';
             controllerBoardPanel.hidden=true;controllerIsSpinning=false;
-            setupControllerStatus('Verbinding verbroken. Controleer het rouletteapparaat en verbind opnieuw.',false,true);
+            setupControllerStatus('De verbinding is gesloten door het andere apparaat. Controleer of apparaat 1 nog open is.',false,true);
           });
           controllerConnection.on('error',function(error){
+            if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
             controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
-            setupControllerStatus(peerErrorMessage(error,'WebRTC controller'),false,true);
+            controllerBoardPanel.hidden=true;
+            setupControllerStatus('WebRTC-fout: '+peerErrorMessage(error,'verbinding'),false,true);
           });
           controllerConnectTimeout=window.setTimeout(function(){
-            if(!controllerConnection||!controllerConnection.open){
+            if(!connectionOpened){
               controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
-              setupControllerStatus('Geen roulettetafel gevonden. Controleer de code.',false,true);
+              controllerBoardPanel.hidden=true;
               if(controllerConnection)controllerConnection.close();
+              setupControllerStatus('De sessie-ID is gevonden, maar de apparaten konden geen WebRTC-verbinding opbouwen. Controleer of apparaat 1 online blijft. Probeer beide apparaten op hetzelfde wifi-netwerk.',false,true);
             }
-          },25000);
+          },20000);
+        });
+        controllerPeer.on('disconnected',function(){
+          if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
+          controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
+          setupControllerStatus('De verbinding met de PeerJS-signalingserver is weggevallen.',false,true);
         });
         controllerPeer.on('error',function(error){
           if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
           controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
-          setupControllerStatus(peerErrorMessage(error,'PeerJS controller'),false,true);
+          controllerBoardPanel.hidden=true;
+          setupControllerStatus('PeerJS-fout: '+peerErrorMessage(error,'controller'),false,true);
         });
       }
       function setupControllerPage(){
