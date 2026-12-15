@@ -1546,7 +1546,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1555,7 +1555,10 @@
       const prizes=[
         {name:'Verpakt Snoepje',detail:'Een lekker snoepje voor de dorst, individueel verpakt.'}
       ];
-      const PEER_OPTIONS={host:'0.peerjs.com',port:443,path:'/',secure:true,debug:3};
+      const SUPABASE_URL='https://rkbzpatukoucqnhhhomx.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Q_yx9wlxmRT0FGAl8SX3rA_15Vj9zHG';
+      const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+      const BROADCAST_EVENT='sweet-spin-event';
 
       const wheel=document.getElementById('wheel');
       const pocketLabels=document.getElementById('pocket-labels');
@@ -1593,8 +1596,8 @@
       const controllerResultText=document.getElementById('controller-result-text');
 
       let selectedBet=null,wheelRotation=0,ballRotation=0,spinning=false,rounds=0,wins=0,toastTimeout=null;
-      let hostPeer=null,hostConnection=null,hostRoomCode='';
-      let controllerPeer=null,controllerConnection=null,controllerSelectedBet=null,controllerIsSpinning=false,controllerConnectTimeout=null;
+      let hostChannel=null,hostConnected=false,hostRoomCode='';
+      let controllerChannel=null,controllerConnected=false,controllerSelectedBet=null,controllerIsSpinning=false,controllerConnectTimeout=null;
       let audioContext=null,audioUnlocked=false,soundMuted=false;
       const isControllerMode=new URLSearchParams(window.location.search).get('mode')==='controller';
 
@@ -1611,17 +1614,7 @@
       function normalizeRoomCode(value){
         return String(value||'').trim().replace(/\s+/g,'').slice(0,128);
       }
-      function peerErrorMessage(error,context){
-        const type=error&&error.type?error.type:'unknown';
-        if(type==='peer-unavailable')return 'Deze verbinding bestaat niet meer. Kopieer de nieuwste code van apparaat 1.';
-        if(type==='unavailable-id')return 'De verbindings-ID is al in gebruik. Maak een nieuwe sessie op apparaat 1.';
-        if(type==='network'||type==='socket-error'||type==='socket-closed'||type==='server-error')return 'De PeerJS-signalingserver is niet bereikbaar. Controleer internet en netwerktoegang op poort 443.';
-        if(type==='browser-incompatible')return 'Deze browser ondersteunt WebRTC niet. Gebruik een recente versie van Chrome, Edge, Firefox of Safari.';
-        if(type==='webrtc')return 'De apparaten kunnen geen directe WebRTC-route vinden. Test eerst op hetzelfde wifi-netwerk; voor sommige netwerken is een TURN-server nodig.';
-        if(type==='ssl-unavailable')return 'De beveiligde verbinding met de PeerJS-server kan niet worden opgezet. Controleer of de website via HTTPS opent.';
-        if(type==='invalid-id')return 'De verbindingscode is ongeldig. Kopieer de volledige code opnieuw.';
-        return (context||'Verbinding mislukt')+' ('+type+'). Probeer opnieuw.';
-      }
+
 
       function updateSoundButtons(){
         const label=!audioUnlocked?'♫ Geluid inschakelen':(soundMuted?'♫ Geluid uit':'♫ Geluid aan');
@@ -1687,9 +1680,10 @@
         if(bet.type==='number')return Number.isInteger(bet.value)&&bet.value>=0&&bet.value<=36;
         return bet.type==='color'&&(bet.value==='red'||bet.value==='black');
       }
-      function sendToController(message){
-        if(!hostConnection||!hostConnection.open)return false;
-        try{hostConnection.send(message);return true;}catch(error){return false;}
+      async function sendToController(message){
+        if(!hostChannel||!hostConnected)return false;
+        try{const result=await hostChannel.send({type:'broadcast',event:BROADCAST_EVENT,payload:message});return result==='ok';}
+        catch(error){console.error('Supabase broadcast failed:',error);return false;}
       }
       function updateDisplayConnection(message,connected){
         if(displayStatus){displayStatus.textContent=connected?'● Controller online':'● '+message;displayStatus.style.color=connected?'#9bceaa':'';}
@@ -1720,52 +1714,35 @@
           selectedBet={type:message.bet.type,value:message.bet.value};
           if(displaySelectionStatus)displaySelectionStatus.textContent='Geselecteerd: '+betName(selectedBet);
           sendToController({type:'selection-accepted',bet:selectedBet});
-        }else if(message.type==='controller-ready')updateDisplayConnection('Controller online',true);
+        }else if(message.type==='controller-ready'){
+          hostConnected=true;updateDisplayConnection('Controller online',true);
+          sendToController({type:'display-ready',roomCode:hostRoomCode});
+        }
       }
-      function setupDisplayConnection(){
+      function createRoomCode(){
+        const bytes=new Uint8Array(12);window.crypto.getRandomValues(bytes);
+        return Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('').toUpperCase();
+      }
+      async function setupDisplayConnection(){
         if(!displayStatus||!displayRoomCode)return;
-        if(!window.Peer){updateDisplayConnection('PeerJS niet geladen',false);displayRoomCode.textContent='OFFLINE';return;}
-        if(hostPeer){try{hostPeer.destroy();}catch(error){}hostPeer=null;}
-        if(hostConnection){try{hostConnection.close();}catch(error){}hostConnection=null;}
-        selectedBet=null;hostRoomCode='';
+        if(hostChannel){try{await supabaseClient.removeChannel(hostChannel);}catch(error){}hostChannel=null;}
+        hostConnected=false;selectedBet=null;hostRoomCode=createRoomCode();
         displayRoomCode.textContent='VERBINDEN...';
         displaySelectionStatus.textContent='Wacht op de selectie van de controller.';
         copyControllerLinkButton.disabled=true;
-        updateDisplayConnection('Verbinding maken met PeerJS...',false);
-        try{hostPeer=new window.Peer(PEER_OPTIONS);}
-        catch(error){updateDisplayConnection('PeerJS kon niet starten',false);displayRoomCode.textContent='OFFLINE';return;}
-        hostPeer.on('open',function(serverAssignedId){
-          hostRoomCode=String(serverAssignedId||hostPeer.id||'');
-          if(!hostRoomCode){
-            updateDisplayConnection('PeerJS heeft geen verbindings-ID geleverd',false);
-            displayRoomCode.textContent='OFFLINE';
-            return;
+        updateDisplayConnection('Verbinden met Supabase Realtime...',false);
+        hostChannel=supabaseClient.channel('sweet-spin:'+hostRoomCode,{config:{broadcast:{self:false,ack:true}}});
+        hostChannel.on('broadcast',{event:BROADCAST_EVENT},({payload})=>handleControllerMessage(payload));
+        hostChannel.subscribe((status,error)=>{
+          if(status==='SUBSCRIBED'){
+            displayRoomCode.textContent=hostRoomCode;
+            copyControllerLinkButton.disabled=false;
+            updateDisplayConnection('Sessie klaar · wacht op controller',false);
+          }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+            hostConnected=false;
+            updateDisplayConnection('Supabase-verbinding mislukt: '+status+(error&&error.message?' · '+error.message:''),false);
+            displayRoomCode.textContent='OFFLINE';copyControllerLinkButton.disabled=true;
           }
-          displayRoomCode.textContent=hostRoomCode;
-          copyControllerLinkButton.disabled=false;
-          updateDisplayConnection('Sessie klaar · wacht op controller',false);
-        });
-        hostPeer.on('connection',function(incoming){
-          if(hostConnection&&hostConnection!==incoming){incoming.close();return;}
-          hostConnection=incoming;
-          incoming.on('open',function(){updateDisplayConnection('Controller online',true);sendToController({type:'display-ready',roomCode:hostRoomCode});});
-          incoming.on('data',handleControllerMessage);
-          incoming.on('close',function(){
-            if(hostConnection===incoming){hostConnection=null;selectedBet=null;updateDisplayConnection('Controller verbroken',false);}
-          });
-          incoming.on('error',function(){
-            if(hostConnection===incoming){hostConnection=null;selectedBet=null;updateDisplayConnection('Verbindingsfout',false);}
-          });
-        });
-        hostPeer.on('disconnected',function(){
-          updateDisplayConnection('Signaling opnieuw verbinden...',false);
-          try{if(hostPeer&&!hostPeer.destroyed)hostPeer.reconnect();}catch(error){updateDisplayConnection('Verbinding verloren',false);}
-        });
-        hostPeer.on('error',function(error){
-          updateDisplayConnection(peerErrorMessage(error,'PeerJS display'),false);
-          copyControllerLinkButton.disabled=true;
-          if(error&&error.type==='unavailable-id')displayRoomCode.textContent='CODE BEZET';
-          if(error&&['network','socket-error','socket-closed','server-error'].includes(error.type))displayRoomCode.textContent='SERVER OFFLINE';
         });
       }
       function setupControllerStatus(message,connected,error){
@@ -1782,12 +1759,16 @@
           button.disabled=!enabled||controllerIsSpinning;
         });
       }
-      function sendControllerSelection(){
-        if(controllerConnection&&controllerConnection.open&&controllerSelectedBet)controllerConnection.send({type:'selection',bet:controllerSelectedBet});
+      async function sendControllerSelection(){
+        if(controllerChannel&&controllerConnected&&controllerSelectedBet){
+          try{await controllerChannel.send({type:'broadcast',event:BROADCAST_EVENT,payload:{type:'selection',bet:controllerSelectedBet}});}
+          catch(error){console.error('Supabase selection broadcast failed:',error);}
+        }
       }
       function handleDisplayMessage(message){
         if(!message||typeof message!=='object')return;
         if(message.type==='display-ready'){
+          if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
           setupControllerStatus('Verbonden met de roulettetafel. Kies hieronder één vak.',true,false);
         }else if(message.type==='selection-accepted'){
           setupControllerStatus('Je selectie is doorgestuurd naar de roulettetafel.',true,false);
@@ -1805,7 +1786,7 @@
         }
       }
       function selectControllerBet(bet){
-        if(!controllerConnection||!controllerConnection.open||controllerIsSpinning||!isValidBet(bet))return;
+        if(!controllerChannel||!controllerConnected||controllerIsSpinning||!isValidBet(bet))return;
         unlockAudio();
         controllerSelectedBet={type:bet.type,value:bet.value};
         controllerBoardPanel.querySelectorAll('button[data-controller-number],button[data-controller-color]').forEach(button=>{
@@ -1837,65 +1818,38 @@
           button.addEventListener('click',function(){selectControllerBet({type:'color',value:button.dataset.controllerColor});});
         });
       }
-      function connectController(){
+      async function connectController(){
         unlockAudio();
-        const code=normalizeRoomCode(controllerRoomInput.value);controllerRoomInput.value=code;
-        if(code.length<6){setupControllerStatus('Plak de volledige verbindingscode van apparaat 1.',false,true);controllerRoomInput.focus();return;}
-        if(!window.Peer){setupControllerStatus('PeerJS kon niet laden. Controleer de internetverbinding.',false,true);return;}
+        const code=normalizeRoomCode(controllerRoomInput.value).toUpperCase();controllerRoomInput.value=code;
+        if(!/^[A-F0-9]{24}$/.test(code)){setupControllerStatus('Vul de volledige sessiecode van 24 tekens in.',false,true);controllerRoomInput.focus();return;}
         if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
-        if(controllerConnection){try{controllerConnection.close();}catch(error){}controllerConnection=null;}
-        if(controllerPeer){try{controllerPeer.destroy();}catch(error){}controllerPeer=null;}
-        controllerSelectedBet=null;controllerIsSpinning=false;controllerBoardPanel.hidden=true;
+        if(controllerChannel){try{await supabaseClient.removeChannel(controllerChannel);}catch(error){}controllerChannel=null;}
+        controllerConnected=false;controllerSelectedBet=null;controllerIsSpinning=false;controllerBoardPanel.hidden=true;
         controllerConnectButton.disabled=true;controllerConnectButton.textContent='Verbinden...';
-        setupControllerStatus('Verbinden met PeerJS-signalingserver...',false,false);
-        let connectionOpened=false;
-        try{controllerPeer=new window.Peer(PEER_OPTIONS);}
-        catch(error){
-          controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
-          setupControllerStatus('PeerJS kon niet starten: '+(error&&error.message?error.message:'onbekende fout'),false,true);return;
-        }
-        controllerPeer.on('open',function(){
-          setupControllerStatus('Signalingserver bereikbaar. Roulettetafel zoeken...',false,false);
-          controllerConnection=controllerPeer.connect(code,{reliable:true,metadata:{app:'sweet-spin',role:'controller'}});
-          controllerConnection.on('open',function(){
-            connectionOpened=true;
-            if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
+        setupControllerStatus('Verbinden met Supabase Realtime...',false,false);
+        controllerChannel=supabaseClient.channel('sweet-spin:'+code,{config:{broadcast:{self:false,ack:true}}});
+        controllerChannel.on('broadcast',{event:BROADCAST_EVENT},({payload})=>handleDisplayMessage(payload));
+        controllerChannel.subscribe((status,error)=>{
+          if(status==='SUBSCRIBED'){
+            controllerConnected=true;controllerBoardPanel.hidden=false;
             controllerConnectButton.disabled=true;controllerConnectButton.textContent='Verbonden';
-            controllerBoardPanel.hidden=false;setupControllerStatus('Verbonden. Kies één van de 39 vakken.',true,false);
-            controllerConnection.send({type:'controller-ready'});sendControllerSelection();
-          });
-          controllerConnection.on('data',handleDisplayMessage);
-          controllerConnection.on('close',function(){
-            if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
-            controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw verbinden';
-            controllerBoardPanel.hidden=true;controllerIsSpinning=false;
-            setupControllerStatus('De verbinding is gesloten door het andere apparaat. Controleer of apparaat 1 nog open is.',false,true);
-          });
-          controllerConnection.on('error',function(error){
-            if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
-            controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
+            setupControllerStatus('Kanaal gevonden. Controleren of de roulettetafel online is...',false,false);
+            controllerChannel.send({type:'broadcast',event:BROADCAST_EVENT,payload:{type:'controller-ready'}});
+            sendControllerSelection();
+            controllerConnectTimeout=window.setTimeout(()=>{
+              if(!controllerConnected)return;
+              if(controllerStatusText&&controllerStatusText.textContent!=='Verbonden'){
+                controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
+                controllerBoardPanel.hidden=true;controllerConnected=false;
+                setupControllerStatus('Sessie gevonden, maar apparaat 1 reageert niet. Controleer of de roulettetafel open is en gebruik de nieuwste code.',false,true);
+                if(controllerChannel){supabaseClient.removeChannel(controllerChannel);controllerChannel=null;}
+              }
+            },12000);
+          }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+            controllerConnected=false;controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
             controllerBoardPanel.hidden=true;
-            setupControllerStatus('WebRTC-fout: '+peerErrorMessage(error,'verbinding'),false,true);
-          });
-          controllerConnectTimeout=window.setTimeout(function(){
-            if(!connectionOpened){
-              controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
-              controllerBoardPanel.hidden=true;
-              if(controllerConnection)controllerConnection.close();
-              setupControllerStatus('De sessie-ID is gevonden, maar de apparaten konden geen WebRTC-verbinding opbouwen. Controleer of apparaat 1 online blijft. Probeer beide apparaten op hetzelfde wifi-netwerk.',false,true);
-            }
-          },20000);
-        });
-        controllerPeer.on('disconnected',function(){
-          if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
-          controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
-          setupControllerStatus('De verbinding met de PeerJS-signalingserver is weggevallen.',false,true);
-        });
-        controllerPeer.on('error',function(error){
-          if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
-          controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
-          controllerBoardPanel.hidden=true;
-          setupControllerStatus('PeerJS-fout: '+peerErrorMessage(error,'controller'),false,true);
+            setupControllerStatus('Supabase Realtime-fout: '+status+(error&&error.message?' · '+error.message:''),false,true);
+          }
         });
       }
       function setupControllerPage(){
@@ -2007,7 +1961,7 @@
         document.getElementById('result-title').textContent=won?'Lekker gedaan, '+playerName+'!':'Helaas, geen prijs';
         const bidSummary=amount===null?'geen bod opgegeven':formatNumber(amount)+' credits';
         document.getElementById('result-description').textContent=won?prize.name+' · '+bidSummary:'Bod: '+bidSummary+' · volgende ronde nieuwe kans.';
-        document.querySelector('.host-state').textContent=hostConnection&&hostConnection.open?'● Verbonden':'● Ronde klaar';
+        document.querySelector('.host-state').textContent=hostConnected?'● Verbonden':'● Ronde klaar';
         const prizeName=document.querySelector('.prize-name'),prizeDescription=document.querySelector('.prize-description');
         playResultSound(Boolean(won));
         if(won){prizeName.textContent=prize.name;prizeDescription.textContent=prize.detail;launchConfetti();}
