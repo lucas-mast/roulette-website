@@ -1769,6 +1769,7 @@
         if(!message||typeof message!=='object')return;
         if(message.type==='display-ready'){
           if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
+          controllerBoardPanel.hidden=false;
           setupControllerStatus('Verbonden met de roulettetafel. Kies hieronder één vak.',true,false);
         }else if(message.type==='selection-accepted'){
           setupControllerStatus('Je selectie is doorgestuurd naar de roulettetafel.',true,false);
@@ -1831,7 +1832,7 @@
         controllerChannel.on('broadcast',{event:BROADCAST_EVENT},({payload})=>handleDisplayMessage(payload));
         controllerChannel.subscribe((status,error)=>{
           if(status==='SUBSCRIBED'){
-            controllerConnected=true;controllerBoardPanel.hidden=false;
+            controllerConnected=true;controllerBoardPanel.hidden=true;
             controllerConnectButton.disabled=true;controllerConnectButton.textContent='Verbonden';
             setupControllerStatus('Kanaal gevonden. Controleren of de roulettetafel online is...',false,false);
             controllerChannel.send({type:'broadcast',event:BROADCAST_EVENT,payload:{type:'controller-ready'}});
@@ -2001,7 +2002,7 @@
       function startSpin(){
         unlockAudio();
         if(spinning)return;
-        if(!hostConnection||!hostConnection.open){showToast('Verbind eerst het tweede apparaat met de controllerlink.');return;}
+        if(!hostConnected){showToast('Verbind eerst het tweede apparaat met de controllerlink.');return;}
         if(!selectedBet){showToast('Wacht tot de controller een nummer of kleur kiest.');return;}
         const playerName=playerInput.value.trim()||'Speler';
         const bidValue=bidInput.value.trim(),amount=bidValue===''?null:Number(bidValue);
