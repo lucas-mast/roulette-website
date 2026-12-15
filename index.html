@@ -1214,7 +1214,7 @@
     .connection-card .card-heading{margin-bottom:14px}
     .connection-room{display:flex;flex-direction:column;gap:5px;margin:12px 0 9px;padding:13px;border:1px solid rgba(216,185,120,.18);border-radius:9px;background:rgba(0,0,0,.18);text-align:center}
     .connection-caption{color:var(--muted);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em}
-    .connection-room strong{color:var(--gold-light);font-family:'DM Mono',monospace;font-size:24px;letter-spacing:.16em}
+    .connection-room strong{color:var(--gold-light);font-family:'DM Mono',monospace;font-size:clamp(14px,1.6vw,22px);letter-spacing:.06em;overflow-wrap:anywhere;user-select:text}
     .connection-note{margin:0 0 12px;color:var(--muted);font-size:10px;line-height:1.55}
     .connection-primary,.connection-secondary{width:100%;min-height:39px;border-radius:8px;cursor:pointer;font-size:10px;font-weight:700;transition:filter .2s ease,transform .2s ease,opacity .2s ease}
     .connection-primary{border:1px solid #e6d09f;color:#28251c;background:linear-gradient(115deg,#c9a76a,#f0dca9 52%,#c39b57)}
@@ -1462,8 +1462,8 @@
             <div class="host-title"><span class="host-icon" aria-hidden="true">↔</span><h2>Tweede apparaat</h2></div>
             <span class="host-state" id="display-connection-status">● Verbinden...</span>
           </div>
-          <div class="connection-room"><span class="connection-caption">SESSIECODE</span><strong id="display-room-code">────────</strong></div>
-          <p class="connection-note">Open de controller op het tweede apparaat. De controllerlink bevat deze code al.</p>
+          <div class="connection-room"><span class="connection-caption">VERBINDINGSCODE</span><strong id="display-room-code">VERBINDEN...</strong></div>
+          <p class="connection-note">De server maakt automatisch een unieke verbinding aan. Open de controllerlink op apparaat 2 of voer deze code daar handmatig in.</p>
           <button class="connection-primary" id="copy-controller-link" type="button" disabled>Controllerlink kopiëren</button>
           <button class="connection-secondary" id="new-session-button" type="button">Nieuwe sessiecode</button>
           <div class="connection-selection" id="display-selection-status">Wacht op de selectie van de controller.</div>
@@ -1531,7 +1531,7 @@
       <section class="controller-intro"><p class="eyebrow">Second screen experience</p><h1>Jij kiest. Het wiel draait.</h1><p>Selecteer één van de 39 vakken. Je keuze verschijnt direct op het rouletteapparaat.</p></section>
       <section class="controller-connect-card">
         <div><p class="eyebrow">Verbinden met apparaat 1</p><h2>Roulettetafel koppelen</h2><p>Vul de sessiecode in die op het rouletteapparaat staat, of open de controllerlink die daar wordt gedeeld.</p></div>
-        <div class="controller-connect-form"><label for="controller-room-code">Sessiecode</label><div class="controller-code-row"><input id="controller-room-code" type="text" maxlength="12" placeholder="Bijv. 8K4P1Q7M" autocomplete="off" spellcheck="false"><button id="controller-connect-button" type="button">Verbinden</button></div><div class="controller-connect-status" id="controller-connect-status" role="status">Nog niet verbonden met een roulettetafel.</div></div>
+        <div class="controller-connect-form"><label for="controller-room-code">Sessiecode</label><div class="controller-code-row"><input id="controller-room-code" type="text" maxlength="128" placeholder="Plak de verbindingscode van apparaat 1" autocomplete="off" spellcheck="false"><button id="controller-connect-button" type="button">Verbinden</button></div><div class="controller-connect-status" id="controller-connect-status" role="status">Nog niet verbonden met een roulettetafel.</div></div>
       </section>
       <section class="controller-board-card" id="controller-board-panel" hidden>
         <div class="controller-board-heading"><div><p class="eyebrow">Your selection</p><h2>Kies één vak</h2><p>37 nummers en 2 kleurvakken. Selecteer precies één optie.</p></div><div class="controller-selection"><span>JOUW KEUZE</span><strong id="controller-selection-label">Nog niets gekozen</strong></div></div>
@@ -1556,7 +1556,6 @@
         {name:'Verpakt Snoepje',detail:'Een lekker snoepje voor de dorst, individueel verpakt.'}
       ];
       const PEER_OPTIONS={host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1};
-      const ROOM_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
       const wheel=document.getElementById('wheel');
       const pocketLabels=document.getElementById('pocket-labels');
@@ -1609,14 +1608,20 @@
         }
         return Math.floor(Math.random()*length);
       }
-      function randomRoomCode(){
-        const bytes=new Uint8Array(8);
-        if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(bytes);
-        else for(let i=0;i<bytes.length;i+=1)bytes[i]=Math.floor(Math.random()*256);
-        return Array.from(bytes,b=>ROOM_ALPHABET[b%ROOM_ALPHABET.length]).join('');
+      function normalizeRoomCode(value){
+        return String(value||'').trim().replace(/\s+/g,'').slice(0,128);
       }
-      function hostPeerId(code){return 'sweetspin-'+code;}
-      function normalizeRoomCode(value){return String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);}
+      function peerErrorMessage(error,context){
+        const type=error&&error.type?error.type:'unknown';
+        if(type==='peer-unavailable')return 'Deze verbinding bestaat niet meer. Kopieer de nieuwste code van apparaat 1.';
+        if(type==='unavailable-id')return 'De verbindings-ID is al in gebruik. Maak een nieuwe sessie op apparaat 1.';
+        if(type==='network'||type==='socket-error'||type==='socket-closed'||type==='server-error')return 'De PeerJS-signalingserver is niet bereikbaar. Controleer internet en netwerktoegang op poort 443.';
+        if(type==='browser-incompatible')return 'Deze browser ondersteunt WebRTC niet. Gebruik een recente versie van Chrome, Edge, Firefox of Safari.';
+        if(type==='webrtc')return 'De apparaten kunnen geen directe WebRTC-route vinden. Test eerst op hetzelfde wifi-netwerk; voor sommige netwerken is een TURN-server nodig.';
+        if(type==='ssl-unavailable')return 'De beveiligde verbinding met de PeerJS-server kan niet worden opgezet. Controleer of de website via HTTPS opent.';
+        if(type==='invalid-id')return 'De verbindingscode is ongeldig. Kopieer de volledige code opnieuw.';
+        return (context||'Verbinding mislukt')+' ('+type+'). Probeer opnieuw.';
+      }
 
       function updateSoundButtons(){
         const label=!audioUnlocked?'♫ Geluid inschakelen':(soundMuted?'♫ Geluid uit':'♫ Geluid aan');
@@ -1722,14 +1727,24 @@
         if(!window.Peer){updateDisplayConnection('PeerJS niet geladen',false);displayRoomCode.textContent='OFFLINE';return;}
         if(hostPeer){try{hostPeer.destroy();}catch(error){}hostPeer=null;}
         if(hostConnection){try{hostConnection.close();}catch(error){}hostConnection=null;}
-        selectedBet=null;hostRoomCode=randomRoomCode();
-        displayRoomCode.textContent=hostRoomCode.slice(0,4)+' '+hostRoomCode.slice(4);
+        selectedBet=null;hostRoomCode='';
+        displayRoomCode.textContent='VERBINDEN...';
         displaySelectionStatus.textContent='Wacht op de selectie van de controller.';
         copyControllerLinkButton.disabled=true;
-        updateDisplayConnection('Verbinding starten...',false);
-        try{hostPeer=new window.Peer(hostPeerId(hostRoomCode),PEER_OPTIONS);}
-        catch(error){updateDisplayConnection('PeerJS kon niet starten',false);return;}
-        hostPeer.on('open',function(){copyControllerLinkButton.disabled=false;updateDisplayConnection('Sessie klaar · wacht op controller',false);});
+        updateDisplayConnection('Verbinding maken met PeerJS...',false);
+        try{hostPeer=new window.Peer(PEER_OPTIONS);}
+        catch(error){updateDisplayConnection('PeerJS kon niet starten',false);displayRoomCode.textContent='OFFLINE';return;}
+        hostPeer.on('open',function(serverAssignedId){
+          hostRoomCode=String(serverAssignedId||hostPeer.id||'');
+          if(!hostRoomCode){
+            updateDisplayConnection('PeerJS heeft geen verbindings-ID geleverd',false);
+            displayRoomCode.textContent='OFFLINE';
+            return;
+          }
+          displayRoomCode.textContent=hostRoomCode;
+          copyControllerLinkButton.disabled=false;
+          updateDisplayConnection('Sessie klaar · wacht op controller',false);
+        });
         hostPeer.on('connection',function(incoming){
           if(hostConnection&&hostConnection!==incoming){incoming.close();return;}
           hostConnection=incoming;
@@ -1747,9 +1762,10 @@
           try{if(hostPeer&&!hostPeer.destroyed)hostPeer.reconnect();}catch(error){updateDisplayConnection('Verbinding verloren',false);}
         });
         hostPeer.on('error',function(error){
-          const message=error&&error.type==='unavailable-id'?'Code bezet · maak een nieuwe sessie':'PeerJS verbinding mislukt';
-          updateDisplayConnection(message,false);
-          if(error&&error.type==='unavailable-id')copyControllerLinkButton.disabled=true;
+          updateDisplayConnection(peerErrorMessage(error,'PeerJS display'),false);
+          copyControllerLinkButton.disabled=true;
+          if(error&&error.type==='unavailable-id')displayRoomCode.textContent='CODE BEZET';
+          if(error&&['network','socket-error','socket-closed','server-error'].includes(error.type))displayRoomCode.textContent='SERVER OFFLINE';
         });
       }
       function setupControllerStatus(message,connected,error){
@@ -1824,7 +1840,7 @@
       function connectController(){
         unlockAudio();
         const code=normalizeRoomCode(controllerRoomInput.value);controllerRoomInput.value=code;
-        if(code.length!==8){setupControllerStatus('Vul de volledige sessiecode van 8 tekens in.',false,true);controllerRoomInput.focus();return;}
+        if(code.length<6){setupControllerStatus('Plak de volledige verbindingscode van apparaat 1.',false,true);controllerRoomInput.focus();return;}
         if(!window.Peer){setupControllerStatus('PeerJS kon niet laden. Controleer de internetverbinding.',false,true);return;}
         if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
         if(controllerConnection){try{controllerConnection.close();}catch(error){}controllerConnection=null;}
@@ -1832,13 +1848,13 @@
         controllerSelectedBet=null;controllerIsSpinning=false;controllerBoardPanel.hidden=true;
         controllerConnectButton.disabled=true;controllerConnectButton.textContent='Verbinden...';
         setupControllerStatus('Verbinding maken met sessie '+code+'...',false,false);
-        try{controllerPeer=new window.Peer(undefined,PEER_OPTIONS);}
+        try{controllerPeer=new window.Peer(PEER_OPTIONS);}
         catch(error){
           controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
           setupControllerStatus('De verbinding kon niet worden gestart.',false,true);return;
         }
         controllerPeer.on('open',function(){
-          controllerConnection=controllerPeer.connect(hostPeerId(code),{reliable:true,metadata:{app:'sweet-spin',role:'controller'}});
+          controllerConnection=controllerPeer.connect(code,{reliable:true,metadata:{app:'sweet-spin',role:'controller'}});
           controllerConnection.on('open',function(){
             if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
             controllerConnectButton.disabled=true;controllerConnectButton.textContent='Verbonden';
@@ -1852,9 +1868,9 @@
             controllerBoardPanel.hidden=true;controllerIsSpinning=false;
             setupControllerStatus('Verbinding verbroken. Controleer het rouletteapparaat en verbind opnieuw.',false,true);
           });
-          controllerConnection.on('error',function(){
+          controllerConnection.on('error',function(error){
             controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
-            setupControllerStatus('De verbinding is mislukt. Controleer de sessiecode.',false,true);
+            setupControllerStatus(peerErrorMessage(error,'WebRTC controller'),false,true);
           });
           controllerConnectTimeout=window.setTimeout(function(){
             if(!controllerConnection||!controllerConnection.open){
@@ -1862,15 +1878,12 @@
               setupControllerStatus('Geen roulettetafel gevonden. Controleer de code.',false,true);
               if(controllerConnection)controllerConnection.close();
             }
-          },15000);
+          },25000);
         });
         controllerPeer.on('error',function(error){
           if(controllerConnectTimeout)window.clearTimeout(controllerConnectTimeout);
           controllerConnectButton.disabled=false;controllerConnectButton.textContent='Opnieuw proberen';
-          const message=error&&error.type==='peer-unavailable'
-            ?'Geen roulettetafel gevonden. Controleer de code.'
-            :'Verbindingsfout. Controleer je internetverbinding en probeer opnieuw.';
-          setupControllerStatus(message,false,true);
+          setupControllerStatus(peerErrorMessage(error,'PeerJS controller'),false,true);
         });
       }
       function setupControllerPage(){
