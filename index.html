@@ -1555,7 +1555,7 @@
       const prizes=[
         {name:'Verpakt Snoepje',detail:'Een lekker snoepje voor de dorst, individueel verpakt.'}
       ];
-      const PEER_OPTIONS={host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1};
+      const PEER_OPTIONS={host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:eu-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'},{urls:'turn:us-0.turn.peerjs.com:3478',username:'peerjs',credential:'peerjsp'}],sdpSemantics:'unified-plan'}};
 
       const wheel=document.getElementById('wheel');
       const pocketLabels=document.getElementById('pocket-labels');
